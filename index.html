@@ -48,7 +48,7 @@ button.pk{background:var(--pk);color:#fff}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .t{font-size:13px;padding:2px 9px;border-radius:99px;border:1.5px solid currentColor;font-weight:500}
 .t.ok{color:var(--ok)}.t.no{color:var(--bad)}.t.rk{color:var(--pk)}
-.t.rs{border-style:dashed}.t.rs.mid{color:#a86400}.t.rs.no{color:var(--mut)}
+.t.rs{border-style:dashed}.t.dn.dA{color:var(--ok)}.t.dn.dB{color:#2d6a4f}.t.dn.dC{color:#a86400}.t.dn.dD{color:var(--bad)}.t.rs.mid{color:#a86400}.t.rs.no{color:var(--mut)}
 .res{margin:28px 0 10px;padding-top:18px;border-top:2px solid currentColor}.res ul{padding-left:20px}.res li{margin:6px 0}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:4px 16px;font-size:14px}
 .nums b{font-size:17px;display:block}
@@ -107,6 +107,7 @@ textarea{min-height:120px;font-size:14px}
 <div class="sum" id="sum"></div>
 <div class="bar">
 <label>搜尋<input id="q" type="search" placeholder="商品名稱或分類"></label>
+<label>排序<select id="srt"><option value="score">依總分</option><option value="dens">依價值密度（小而值錢）</option></select></label>
 <label>顯示<select id="flt"><option value="all">全部</option><option value="pass">只看三項全過</option><option value="fail">只看未通過</option></select></label>
 <button class="pk" id="add" type="button">新增商品</button>
 <button class="alt" id="undo" type="button">復原</button>
@@ -129,6 +130,8 @@ textarea{min-height:120px;font-size:14px}
 </ul>
 <h3 style="margin-top:16px">售價公式</h3>
 <p style="margin:0">落地成本 = 泰銖價 × 匯率 + 計費重 × 空運費 + 雜支<br>建議售價 = 落地成本 ÷ (1 − 蝦皮費率 − 目標毛利率)，進位到 9 結尾。若手動填售價，改算實際毛利。</p>
+<h3 style="margin-top:16px">價值密度（小而值錢）</h3>
+<p style="margin:0">價值密度 = 建議售價 ÷ 計費重（公斤）<br>運費佔比 = 空運費 ÷ 價值密度<br>A：運費佔 ≤ 3%　B：≤ 6%　C：≤ 10%　D：&gt; 10%<br>以空運 220 元/公斤計，每克賣 NT$2.2 以上運費才不超過一成；每克 NT$7.3 以上就是 A 級。總分裡 25 分依價值密度給分：運費佔 20% 得 0 分，2% 以下滿分。</p>
 </div>
 <div>
 <h3>總分 100 的權重</h3>
@@ -238,7 +241,10 @@ const SEED=[
 {name:'沙功那空手工藍染圍巾',cat:'絲織品',thb:1200,g:150,l:25,w:20,h:3,inq:2,comp:1,risk:[],note:'文青客群，競爭少',art:'scarf',title:'泰國沙功那空藍染圍巾 手工天然染 泰國代購',where:'沙功那空府 Sakon Nakhon 藍染工坊\n曼谷 OTOP 展售會、Chatuchak 手作攤',desc:'泰國東北天然藍染，手工棉麻\n每條色澤略有不同\n輕薄好攜帶'},
 {name:'Karmakamet 線香與香包',cat:'香氛保養',thb:410,g:150,l:20,w:8,h:4,inq:4,comp:3,risk:[],note:'單包 410 THB，建議 2–3 入組合',art:'diffuser',title:'Karmakamet 線香 香包 曼谷香氛 泰國代購',where:'Karmakamet Original Store（曼谷 Chatuchak 洽圖洽市集）\n曼谷 EmQuartier、CentralWorld 等商場門市',desc:'曼谷香氛品牌經典線香與香包\n非液體，方便寄送\n多款香味可選'},
 {name:'Greyhound Original 帽子',cat:'服飾配件',thb:1290,g:150,l:25,w:20,h:13,inq:2,comp:2,risk:[],note:'帽子材積大',art:'tee',title:'Greyhound Original 帽子 泰國代購',where:'Greyhound Original 曼谷門市（Siam Paragon 等商場）',desc:'泰國設計品牌 Greyhound Original\n附吊牌\n可調式帽圍'},
-{name:'班加隆五彩瓷小茶杯',cat:'飾品',thb:1500,g:450,l:12,w:12,h:10,inq:2,comp:1,risk:['易碎'],note:'易碎，包材成本高',art:'tin',title:'泰國班加隆五彩瓷 小茶杯 手工描金 泰國代購',where:'龍仔厝府 Don Kai Dee 班加隆工坊村\n曼谷 Chatuchak 洽圖洽市集陶瓷區',desc:'泰國宮廷風五彩瓷，手工描金\n附禮盒\n易碎品加強包裝'}
+{name:'班加隆五彩瓷小茶杯',cat:'飾品',thb:1500,g:450,l:12,w:12,h:10,inq:2,comp:1,risk:['易碎'],note:'易碎，包材成本高',art:'tin',title:'泰國班加隆五彩瓷 小茶杯 手工描金 泰國代購',where:'龍仔厝府 Don Kai Dee 班加隆工坊村\n曼谷 Chatuchak 洽圖洽市集陶瓷區',desc:'泰國宮廷風五彩瓷，手工描金\n附禮盒\n易碎品加強包裝'},
+{name:'Jim Thompson 泰絲零錢卡夾',cat:'絲織品',thb:950,g:40,l:12,w:9,h:3,inq:4,comp:2,risk:[],note:'小體積高價值，送禮客群',art:'bag',title:'Jim Thompson 泰絲零錢包 卡夾 泰國代購 送禮',where:'Jim Thompson 泰絲旗艦店（曼谷 Surawong Road）\nJim Thompson 各大商場與機場門市\nJim Thompson Outlet（曼谷 Sukhumvit 93）',desc:'100% 泰絲，Jim Thompson 經典印花\n可放零錢與卡片，約 11×9 cm\n附品牌包裝，送禮合適'},
+{name:'Jim Thompson 泰絲口袋巾',cat:'絲織品',thb:1050,g:25,l:14,w:14,h:1,inq:3,comp:1,risk:[],note:'極輕，可和領帶搭成父親節組合',art:'scarf',title:'Jim Thompson 泰絲口袋巾 大象圖案 泰國代購 西裝配件',where:'Jim Thompson 泰絲旗艦店（曼谷 Surawong Road）\nJim Thompson 各大商場與機場門市',desc:'100% 泰絲斜紋，大象等泰國圖案\n西裝胸袋、婚宴、商務送禮\n附品牌包裝'},
+{name:'泰國鼻通 6 入組',cat:'藥品',thb:180,g:60,l:10,w:8,h:3,inq:5,comp:5,risk:['藥品/保健'],note:'價值密度高，但網路販售可能違反藥事法，不建議上架',art:'tin',title:'泰國鼻通',where:'泰國 7-Eleven、Boots、Watsons、藥局',desc:''}
 ];
 const G=(b,c)=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img"><defs><linearGradient id="bgx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2b8"/><stop offset="1" stop-color="#f7b55a"/></linearGradient></defs><rect width="100" height="100" fill="url(#bgx)"/><ellipse cx="50" cy="88" rx="30" ry="5" fill="#00000022"/>${b}</svg>`;
 const ART={
@@ -284,7 +290,10 @@ s19:{st:0,ev:'這輪沒查。'},
 s20:{st:0,ev:'這輪沒查。'},
 s21:{st:1,was:{thb:690},ev:'香包 410 THB、香氛油 480 THB。單件低於門檻，改為 410，建議組合販售。',src:[['ProductNation 價格整理','https://productnation.co/th/29340/']]},
 s22:{st:0,ev:'查不到帽子售價。',src:[['Bangkok Post（品牌背景）','https://www.bangkokpost.com/life/tech/421821/sst-buys-greyhound-for-b1-85bn']]},
-s23:{st:0,ev:'這輪沒查。'}
+s23:{st:0,ev:'這輪沒查。'},
+s24:{st:1,ev:'官網零錢卡夾原價 950 THB（特價 760）。約 40 g，價值密度高。',src:[['Jim Thompson 官網','https://www.jimthompson.com/products/scent-of-flowers-silk-coin-card-purse-blue']]},
+s25:{st:1,ev:'官網大象口袋巾原價 1,050 THB（特價 840）。約 25 g，是清單裡最輕的品項之一。',src:[['Jim Thompson 官網','https://www.jimthompson.com/products/line-of-elephants-silk-twill-pocket-square-blue']]},
+s26:{st:3,ev:'你問到的「鼻通」：體積小、需求高，價值密度很好，但在台灣多被當成藥品類。食藥署表示個人自用帶回的藥品不得販售，違者依藥事法可罰 3 萬–200 萬元；2025 年鴻泰 2 號配方也曾因微生物超標下架。所以列為不可上架。泰銖價未查證。',src:[['TVBS 健康：鴻泰鼻通下架','https://health.tvbs.com.tw/medical/358643'],['Funliday：泰國藥品清單','https://www.funliday.com/posts/thai-medicine-balm/']]}
 };
 const CANDS=[
 {n:'garmenti 包款',ev:'台灣媒體稱「BV 平替」，台灣售價約 NT$2,000 內。泰銖價待查。',src:['2026 泰國必買包包 TOP10','https://www.funliday.com/posts/?p=36052']},
@@ -293,10 +302,11 @@ const CANDS=[
 {n:'MATTER MAKERS 包款',ev:'Siam Center 旗艦店，台灣媒體有介紹。泰銖價待查。',src:['2026 泰國必買包包 TOP10','https://www.funliday.com/posts/?p=36052']}
 ];
 const ST=['未查證','已查證','部分查證','法規排除'],STC=['no','ok','mid','rk'];
+const LIVE=/*LIVE*/{"date":"","fx":null,"gold":null,"prices":{},"news":[],"log":[]}/*END*/;
 const K='thaiSel.v1';
 let S;
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.items)return d}catch(e){}return null};
-const fresh=()=>({seedVer:2,resDate:SURVEY.date,p:{...DEF_P},items:SEED.map((x,i)=>({id:'s'+i,price:'',...x}))});
+const fresh=()=>({seedVer:3,resDate:SURVEY.date,p:{...DEF_P},items:SEED.map((x,i)=>({id:'s'+i,price:'',...x}))});
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const hist=[];
 const push=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()};
@@ -316,19 +326,21 @@ function calc(x,p){
  const profit=price*(1-fee)-landed;
  const mg=price>0?profit/price:0;
  const pOK=price>=p.min,iOK=n(x.inq)>=4,wOK=cg<=p.maxw;
- const light=Math.max(0,1-cg/(2*p.maxw));
+ const kg=Math.max(cg,1)/1000,dens=price/kg,ss=price>0?kg*p.ship/price:1;
+ const light=Math.max(0,Math.min(1,Math.log10(dens/(p.ship/0.2))));
+ const grade=ss<=0.03?'A':ss<=0.06?'B':ss<=0.10?'C':'D';
  const rk=(x.risk||[]);
  const hard=rk.includes('藥品/保健')||rk.includes('食品')||rk.includes('化粧品登錄');
  const score=Math.round(n(x.inq)/5*W.inq+light*W.light+Math.max(0,Math.min(1,mg/0.4))*W.margin+(5-n(x.comp))/4*W.comp+Math.max(0,1-rk.length*0.4)*W.risk);
  const all=pOK&&iOK&&wOK&&!hard;
  const v=hard?4:all&&score>=70?1:all?2:3;
- return{vol,cg,landed,price,profit,mg,pOK,iOK,wOK,hard,score,v};
+ return{vol,cg,landed,price,profit,mg,pOK,iOK,wOK,hard,score,v,dens,ss,grade};
 }
 
-function renderRes(rows){const cnt=[0,0,0,0];rows.forEach(r=>{const z=RES[r.x.id];if(z)cnt[z.st]++});const el=$('res');el.innerHTML=`<h2>市場調查</h2><p>最近一次：<b>${SURVEY.date}</b>　已查證 ${cnt[1]}・部分查證 ${cnt[2]}・未查證 ${cnt[0]}・法規排除 ${cnt[3]}</p><p class="note">${esc(SURVEY.how)} 要更新時，對 Claude 說「更新選品」，會照 RESEARCH.md 的步驟重查並更新這頁。</p><h3>新候選（還沒查到泰銖價，未列入評分）</h3><ul></ul>`;const ul=el.querySelector('ul');CANDS.forEach(c=>{const li=document.createElement('li'),b=document.createElement('b'),a=document.createElement('a');b.textContent=c.n;a.href=c.src[1];a.textContent=c.src[0];a.target='_blank';a.rel='noopener';li.append(b,'：'+c.ev+' 來源：',a);ul.append(li)})}
+function renderRes(rows){const cnt=[0,0,0,0];rows.forEach(r=>{const z=RES[r.x.id];if(z)cnt[z.st]++});const el=$('res');el.innerHTML=`<h2>市場調查</h2><p>最近一次：<b>${SURVEY.date}</b>　已查證 ${cnt[1]}・部分查證 ${cnt[2]}・未查證 ${cnt[0]}・法規排除 ${cnt[3]}</p><p class="note">${esc(SURVEY.how)} 要更新時，對 Claude 說「更新選品」，會照 RESEARCH.md 的步驟重查並更新這頁。</p><h3>線上自動更新</h3><div id="lv"></div><h3>新候選（還沒查到泰銖價，未列入評分）</h3><ul class="cd"></ul>`;const lv=el.querySelector('#lv');if(!LIVE.date){lv.innerHTML='<p class="note">還沒執行過。到 GitHub repo 的 Actions →「更新選品資料」→ Run workflow，就會自動抓官方售價、匯率、泰國金價與最新話題，不用開 Claude。</p>'}else{const pp=document.createElement('p');pp.innerHTML=`最近一次：<b>${esc(LIVE.date)}</b>`+(LIVE.fx?`　匯率 1 THB = ${esc(LIVE.fx)} TWD`:'')+(LIVE.gold?`　泰國金飾 ${esc(LIVE.gold.perG)} THB/g`:'');lv.append(pp);const lg=document.createElement('p');lg.className='note';lg.textContent=(LIVE.log||[]).join('　');lv.append(lg);if((LIVE.news||[]).length){const h=document.createElement('p');h.textContent='最新話題（找新品用，需自己判斷）：';lv.append(h);const nl=document.createElement('ul');LIVE.news.slice(0,12).forEach(it=>{if(!/^https?:\/\//.test(it.u))return;const li=document.createElement('li'),a=document.createElement('a');a.href=it.u;a.textContent=it.t;a.target='_blank';a.rel='noopener';li.append(it.d+'　',a);nl.append(li)});lv.append(nl)}}const ul=el.querySelector('ul.cd');CANDS.forEach(c=>{const li=document.createElement('li'),b=document.createElement('b'),a=document.createElement('a');b.textContent=c.n;a.href=c.src[1];a.textContent=c.src[0];a.target='_blank';a.rel='noopener';li.append(b,'：'+c.ev+' 來源：',a);ul.append(li)})}
 function render(){
  const p=S.p,q=$('q').value.trim().toLowerCase(),f=$('flt').value;
- const rows=S.items.map(x=>({x,c:calc(x,p)})).sort((a,b)=>a.c.v-b.c.v||b.c.score-a.c.score);
+ const so=$('srt').value,rows=S.items.map(x=>({x,c:calc(x,p)})).sort(so==='dens'?(a,b)=>(a.c.hard-b.c.hard)||b.c.dens-a.c.dens:(a,b)=>a.c.v-b.c.v||b.c.score-a.c.score);
  const c1=rows.filter(r=>r.c.v===1).length,c2=rows.filter(r=>r.c.v===2).length;
  const pass=rows.filter(r=>r.c.v<3);
  const avg=pass.length?pass.reduce((s,r)=>s+r.c.profit,0)/pass.length:0;
@@ -339,11 +351,11 @@ function render(){
  $('list').innerHTML=vis.length?vis.map(({x,c})=>`<article class="it">
 <div class="pw"><button class="pic" type="button" data-v="${esc(x.id)}" aria-label="看商品說明" style="padding:0;min-height:0">${pic(x)}</button><div class="sc ${c.score>=70?'':c.score>=50?'mid':'low'}" aria-label="總分">${c.score}</div></div>
 <div><h3>${esc(x.name)}</h3><div class="cat">${esc(x.cat)}${x.note?'・'+esc(x.note):''}</div>
-<div class="tags"><span class="t ${c.pOK?'ok':'no'}">${c.pOK?'✓':'✗'} 高單價</span><span class="t ${c.iOK?'ok':'no'}">${c.iOK?'✓':'✗'} 高詢問 ${n(x.inq)}/5</span><span class="t ${c.wOK?'ok':'no'}">${c.wOK?'✓':'✗'} 輕小 ${fmt(c.cg)}g</span>${(x.risk||[]).map(r=>`<span class="t rk">⚠ ${esc(r)}</span>`).join('')}${RES[x.id]?`<span class="t rs ${STC[RES[x.id].st]}">${ST[RES[x.id].st]}</span>`:''}</div>
+<div class="tags"><span class="t ${c.pOK?'ok':'no'}">${c.pOK?'✓':'✗'} 高單價</span><span class="t ${c.iOK?'ok':'no'}">${c.iOK?'✓':'✗'} 高詢問 ${n(x.inq)}/5</span><span class="t ${c.wOK?'ok':'no'}">${c.wOK?'✓':'✗'} 輕小 ${fmt(c.cg)}g</span>${(x.risk||[]).map(r=>`<span class="t rk">⚠ ${esc(r)}</span>`).join('')}<span class="t dn d${c.grade}" title="價值密度：售價 ÷ 計費重">密度 ${c.grade}・每克 NT$${(c.price/Math.max(c.cg,1)).toFixed(1)}・運費佔 ${Math.round(c.ss*100)}%</span>${RES[x.id]?`<span class="t rs ${STC[RES[x.id].st]}">${ST[RES[x.id].st]}</span>`:''}</div>
 <div class="nums"><div>建議售價<b>NT$ ${fmt(c.price)}</b></div><div>落地成本<b>NT$ ${fmt(c.landed)}</b></div><div>每件毛利<b style="color:${c.profit>0?'var(--ok)':'var(--bad)'}">NT$ ${fmt(c.profit)}</b></div><div>毛利率<b>${Math.round(c.mg*100)}%</b></div></div></div>
 <div><div class="verdict v${c.v}">${c.hard?'不可上架':VT[c.v]}</div><div class="acts"><button class="pk" data-v="${esc(x.id)}" type="button">說明與購入點</button><button class="alt" data-e="${esc(x.id)}" type="button">編輯</button><button class="alt" data-d="${esc(x.id)}" type="button">刪除</button></div></div>
 </article>`).join(''):'<p class="note">沒有符合條件的商品。</p>';
- $('wts').innerHTML=[['詢問度',W.inq],['輕小程度',W.light],['毛利率',W.margin],['競爭少',W.comp],['風險低',W.risk]].map(([k,v])=>`<div><span>${k}</span><i style="width:${v/35*100}%"></i><span>${v}</span></div>`).join('');
+ $('wts').innerHTML=[['詢問度',W.inq],['價值密度',W.light],['毛利率',W.margin],['競爭少',W.comp],['風險低',W.risk]].map(([k,v])=>`<div><span>${k}</span><i style="width:${v/35*100}%"></i><span>${v}</span></div>`).join('');
  save();
 }
 
@@ -373,7 +385,7 @@ function openDetail(id){const x=S.items.find(i=>i.id===id);if(!x)return;viewId=i
  else if(cr&&!x.noReal){c.innerHTML='';c.append('實景參考照：'+(cr.a||'Wikimedia Commons')+'，'+cr.l+'，');const a=document.createElement('a');a.href=cr.u;a.textContent='來源';a.target='_blank';a.rel='noopener';c.append(a);c.append('。'+({similar:'這是同類商品的照片，不是該品牌的實品。',place:'這是購入地點或門市的照片，不是商品本身。',ip:'這是同一個 IP 在泰國的實景照，不是商品本身。'}[cr.k]||'')+'這張照片是共享授權，轉用要標示作者；上架時最好換成你在門市拍的實品照。')}
  else c.textContent='目前是示意插圖，找不到合適的共享授權實景照。上架請用你在門市實拍的照片。';
  const w=L(x.where);$('ddWhere').innerHTML=w.length?w.map(v=>`<li>${esc(v)}</li>`).join(''):'<li>尚未填寫，按「編輯內容」新增</li>';
- {const r=RES[x.id],box=$('ddRes');box.innerHTML='';if(!r){box.textContent='這是你自己新增的商品，沒有調查紀錄。'}else{const b=document.createElement('b');b.textContent=ST[r.st]+'（'+SURVEY.date+'）';box.append(b,document.createElement('br'),r.ev);(r.src||[]).forEach(([t,u])=>{box.append(document.createElement('br'),'來源：');const a=document.createElement('a');a.href=u;a.textContent=t;a.target='_blank';a.rel='noopener';box.append(a)})}}
+ {const r=RES[x.id],box=$('ddRes');box.innerHTML='';if(!r){box.textContent='這是你自己新增的商品，沒有調查紀錄。'}else{const b=document.createElement('b');b.textContent=ST[r.st]+'（'+SURVEY.date+'）';box.append(b,document.createElement('br'),r.ev);const lp=LIVE.prices[x.id];if(lp){box.append(document.createElement('br'),`線上自動更新（${LIVE.date}）：官網 ${lp.n} 件同類商品，中位數 ${lp.thb} THB（${lp.lo}–${lp.hi}）`)}(r.src||[]).forEach(([t,u])=>{box.append(document.createElement('br'),'來源：');const a=document.createElement('a');a.href=u;a.textContent=t;a.target='_blank';a.rel='noopener';box.append(a)})}}
  $('ddTitle').value=x.title||x.name;$('ddDesc').value=listing(x);if(!$('dd').open)$('dd').showModal()}
 const cp=async(id,m)=>{try{await navigator.clipboard.writeText($(id).value);toast(m)}catch(e){$(id).select();toast('請手動複製（已全選）')}};
 $('cpT').onclick=()=>cp('ddTitle','已複製標題');$('cpD').onclick=()=>cp('ddDesc','已複製說明');
@@ -385,7 +397,7 @@ $('ddFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)retur
   try{localStorage.setItem(K,JSON.stringify(S));toast('已換成你的照片')}catch(err){toast('照片已顯示，但瀏覽器空間不足，重新整理後可能消失')}openDetail(viewId)};
  img.onerror=()=>toast('無法讀取這張圖片');img.src=u};
 $('undo').onclick=()=>{const h=hist.pop();if(!h)return toast('沒有可復原的動作');S=JSON.parse(h);bindParams();render();toast('已復原')};
-$('q').oninput=render;$('flt').onchange=render;
+$('q').oninput=render;$('flt').onchange=render;$('srt').onchange=render;
 
 const COLS=['商品名稱','分類','泰國售價THB','實重g','長cm','寬cm','高cm','詢問度','競爭度','手動售價','風險','備註','蝦皮標題','購入地點','商品特色','計費重g','落地成本','建議售價','每件毛利','毛利率%','總分','判定'];
 const q2=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -398,7 +410,8 @@ $('reset').onclick=()=>{push();S=fresh();bindParams();$('iod').close();render();
 
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200)}
 
-function start(d){S=(d&&d.items)?d:(load()||fresh());S.p={...DEF_P,...S.p};if((S.seedVer|0)<2){const have=new Set(S.items.map(x=>x.id));SEED.forEach((x,i)=>{if(!have.has('s'+i))S.items.push({id:'s'+i,price:'',...x})});S.seedVer=2}if(S.resDate!==SURVEY.date){S.items.forEach(x=>{const r=RES[x.id];if(r&&r.was)for(const k in r.was){const sd=SEED[+x.id.slice(1)];if(n(x[k])===r.was[k])x[k]=sd[k]}});S.resDate=SURVEY.date}S.items.forEach(x=>{const m=/^s(\d+)$/.exec(x.id),sd=m&&SEED[+m[1]];if(sd)['art','title','where','desc'].forEach(k=>{if(!x[k])x[k]=sd[k]})});bindParams();render()}
+function start(d){S=(d&&d.items)?d:(load()||fresh());S.p={...DEF_P,...S.p};if((S.seedVer|0)<3){const have=new Set(S.items.map(x=>x.id));SEED.forEach((x,i)=>{if(!have.has('s'+i))S.items.push({id:'s'+i,price:'',...x})});S.seedVer=3}if(LIVE.date&&S.liveDate!==LIVE.date){if(LIVE.fx&&S.p.rate===(S.liveRate??DEF_P.rate)){S.p.rate=Math.round(LIVE.fx*1000)/1000;S.liveRate=S.p.rate}S.items.forEach(x=>{const lp=LIVE.prices[x.id],m=/^s(\d+)$/.exec(x.id);if(!lp||!m)return;const base=x.liveThb??SEED[+m[1]].thb;if(n(x.thb)===n(base)){x.thb=lp.thb;x.liveThb=lp.thb}});S.liveDate=LIVE.date}
+if(S.resDate!==SURVEY.date){S.items.forEach(x=>{const r=RES[x.id];if(r&&r.was)for(const k in r.was){const sd=SEED[+x.id.slice(1)];if(n(x[k])===r.was[k])x[k]=sd[k]}});S.resDate=SURVEY.date}S.items.forEach(x=>{const m=/^s(\d+)$/.exec(x.id),sd=m&&SEED[+m[1]];if(sd)['art','title','where','desc'].forEach(k=>{if(!x[k])x[k]=sd[k]})});bindParams();render()}
 const h=window.claude?.hot;
 h?.snapshot?.(()=>S);
 h?.ready?h.ready(start):start(h?.data??null);

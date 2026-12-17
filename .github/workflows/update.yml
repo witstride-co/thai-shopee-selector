@@ -1,0 +1,46 @@
+name: 更新選品資料
+# 只在你按「Run workflow」時執行（不排程）。
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 抓官方售價、匯率、金價、最新話題
+        run: node scripts/update.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: 存回 repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "線上更新選品資料 $(date -u +%F)"
+          git push
+  pages:
+    # GitHub Pages 免費方案只支援公開 repo；私人 repo 會跳過這一步。
+    if: ${{ !github.event.repository.private }}
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4

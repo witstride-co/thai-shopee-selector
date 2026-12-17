@@ -1,0 +1,12 @@
+{
+  "_說明": "每個商品對應一個官方 Shopify 商店與商品名稱比對規則。腳本會抓 store/products.json，篩出名稱符合 match（不分大小寫）且不符合 exclude 的商品，取售價中位數。新增商品就在這裡加一行。",
+  "prices": [
+    {"id": "s3",  "name": "Jim Thompson 泰絲方巾", "store": "https://www.jimthompson.com", "match": "silk.*scarf|scarf.*silk", "exclude": "pocket|tie|kid"},
+    {"id": "s13", "name": "Jim Thompson 泰絲領帶", "store": "https://www.jimthompson.com", "match": "\\btie\\b", "exclude": "pocket|bow"},
+    {"id": "s24", "name": "Jim Thompson 泰絲零錢卡夾", "store": "https://www.jimthompson.com", "match": "coin card purse", "exclude": ""},
+    {"id": "s25", "name": "Jim Thompson 泰絲口袋巾", "store": "https://www.jimthompson.com", "match": "pocket square", "exclude": ""},
+    {"id": "s7",  "name": "Fairtex BGV1 拳套", "store": "https://th.fairtex.com", "match": "bgv1\\b|universal.*glove", "exclude": "royal enfield|limited"},
+    {"id": "s5",  "name": "YOKKAO 泰拳褲", "store": "https://th.yokkao.com", "match": "short", "exclude": "kid|t-shirt|tee"}
+  ],
+  "news": ["泰國必買", "泰國限定", "曼谷 必買 品牌", "泰國代購"]
+}
