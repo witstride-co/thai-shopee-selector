@@ -48,6 +48,8 @@ button.pk{background:var(--pk);color:#fff}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .t{font-size:13px;padding:2px 9px;border-radius:99px;border:1.5px solid currentColor;font-weight:500}
 .t.ok{color:var(--ok)}.t.no{color:var(--bad)}.t.rk{color:var(--pk)}
+.t.rs{border-style:dashed}.t.rs.mid{color:#a86400}.t.rs.no{color:var(--mut)}
+.res{margin:28px 0 10px;padding-top:18px;border-top:2px solid currentColor}.res ul{padding-left:20px}.res li{margin:6px 0}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:4px 16px;font-size:14px}
 .nums b{font-size:17px;display:block}
 .verdict{font-weight:900;font-size:15px;text-align:end;white-space:nowrap}
@@ -111,7 +113,8 @@ textarea{min-height:120px;font-size:14px}
 <button class="alt" id="io" type="button">匯出 / 匯入</button>
 </div>
 <div class="list" id="list"></div>
-<p class="note">預設清單為範例估計值（泰國售價、重量、詢問度皆為參考），上架前請以實際查價、秤重與蝦皮搜尋結果更新。資料只存在這個瀏覽器。</p>
+<section class="res" id="res"></section>
+<p class="note">重量、尺寸與詢問度仍是估計值；標「已查證」的只代表泰國售價有公開來源。上架前請秤重並在蝦皮搜尋確認競爭。資料只存在這個瀏覽器。</p>
 </div></main>
 
 <section class="band guide"><div class="in">
@@ -192,6 +195,7 @@ textarea{min-height:120px;font-size:14px}
 </div>
 <h3>商品說明（可直接貼到蝦皮）</h3>
 <textarea id="ddDesc" class="lst" readonly></textarea>
+<h3>市場調查</h3><div id="ddRes" class="note"></div>
 <p class="note">店名與門市地點請在出發前到官網確認，店家可能搬遷或歇業。</p>
 <div class="acts"><button class="alt" type="button" id="ddEdit">編輯內容</button><button type="button" id="cpD">複製說明</button><button class="alt" type="submit">關閉</button></div>
 </form></dialog>
@@ -213,26 +217,26 @@ const DEF_P={rate:0.95,ship:220,misc:25,fee:14,margin:30,min:500,maxw:500};
 const SEED=[
 {name:'泰國佛牌（正廟出品、附廟方卡）',cat:'佛牌宗教',thb:1500,g:40,l:8,w:6,h:2,inq:5,comp:4,risk:['仿品/真偽'],note:'附廟方證明卡可提高客單',art:'amulet',title:'泰國正廟佛牌 附廟方卡 泰國代購 現場請牌',where:'曼谷 Tha Prachan 佛牌市場（大皇宮、瑪哈泰寺附近）\n各寺廟官方請牌處（可取得廟方卡）\n曼谷 Pantip Plaza Ngamwongwan 佛牌商場',desc:'泰國寺廟正式出品，附廟方卡與請牌證明\n代購者親赴寺廟或市場請牌，全程拍照記錄\n可加購防水殼、項鍊（另計）\n佛牌屬信仰收藏品，本賣場不宣稱任何功效'},
 {name:'CRYBABY 泰國限定款公仔',cat:'公仔潮玩',thb:1290,g:280,l:15,w:12,h:9,inq:5,comp:5,risk:['仿品/真偽','易碎'],note:'泰國藝術家 IP，限定款詢問度高',art:'box',title:'CRYBABY 泰國限定 公仔 POP MART 泰國代購 正品附收據',where:'POP MART 泰國官方門市（曼谷各大商場，門市以官方公告為準）\nPOP MART 泰國官方 App／線上商店',desc:'泰國門市限定款，台灣未販售\n全新未拆封，附泰國門市收據照片\n盲盒款式隨機，指定款請先聊聊確認\n易碎品，以氣泡袋加紙盒雙層包裝'},
-{name:'LABUBU 泰服造型限定吊飾',cat:'公仔潮玩',thb:1100,g:150,l:14,w:10,h:7,inq:5,comp:5,risk:['仿品/真偽'],note:'需保留購買收據',art:'box',title:'LABUBU 泰國限定 泰服造型吊飾 POP MART 泰國代購',where:'POP MART 泰國官方門市（曼谷各大商場，門市以官方公告為準）\nPOP MART 泰國官方 App／線上商店',desc:'泰國限定泰服造型，台灣未販售\n全新未拆封，附泰國門市收據照片\n熱門款常需排隊或抽籤，到貨時間依實際購得為準\n市面仿品多，認明收據與防偽標籤'},
-{name:'Jim Thompson 泰絲方巾',cat:'絲織品',thb:2900,g:90,l:22,w:16,h:2,inq:4,comp:2,risk:[],note:'送禮客群，母親節前補貨；Outlet 款標題要註明',art:'scarf',title:'Jim Thompson 泰絲方巾 大象圖案 泰國代購 送禮',where:'Jim Thompson 泰絲旗艦店（曼谷 Surawong Road）\nJim Thompson House 泰絲博物館商店\nJim Thompson Outlet（曼谷 Sukhumvit 93）\n素萬那普機場分店',desc:'泰國知名絲綢品牌，100% 泰絲\n經典大象、熱帶花卉圖案，送禮體面\n附品牌紙盒與提袋'},
+{name:'LABUBU 泰服造型限定吊飾',cat:'公仔潮玩',thb:1100,g:150,l:14,w:10,h:7,inq:3,comp:5,risk:['仿品/真偽'],note:'需保留購買收據；泰國轉售價已下跌',art:'box',title:'LABUBU 泰國限定 泰服造型吊飾 POP MART 泰國代購',where:'POP MART 泰國官方門市（曼谷各大商場，門市以官方公告為準）\nPOP MART 泰國官方 App／線上商店',desc:'泰國限定泰服造型，台灣未販售\n全新未拆封，附泰國門市收據照片\n熱門款常需排隊或抽籤，到貨時間依實際購得為準\n市面仿品多，認明收據與防偽標籤'},
+{name:'Jim Thompson 泰絲方巾',cat:'絲織品',thb:5500,g:90,l:22,w:16,h:2,inq:4,comp:2,risk:[],note:'送禮客群，母親節前補貨；Outlet 款標題要註明',art:'scarf',title:'Jim Thompson 泰絲方巾 大象圖案 泰國代購 送禮',where:'Jim Thompson 泰絲旗艦店（曼谷 Surawong Road）\nJim Thompson House 泰絲博物館商店\nJim Thompson Outlet（曼谷 Sukhumvit 93）\n素萬那普機場分店',desc:'泰國知名絲綢品牌，100% 泰絲\n經典大象、熱帶花卉圖案，送禮體面\n附品牌紙盒與提袋'},
 {name:'清邁手工 925 銀戒',cat:'飾品',thb:1200,g:25,l:8,w:8,h:4,inq:3,comp:3,risk:[],note:'',art:'ring',title:'清邁手工 925 純銀戒指 泰北紋樣 泰國代購',where:'清邁 Wualai Road 銀器街（銀廟 Wat Sri Suphan 一帶）\n清邁週日夜市（塔佩門 Sunday Walking Street）',desc:'清邁銀匠手工打造，925 純銀\n泰北傳統紋樣，每件細節略有不同\n可代詢問刻字與尺寸調整\n附拭銀布與收納袋'},
 {name:'YOKKAO 泰拳短褲',cat:'泰拳用品',thb:1650,g:220,l:28,w:22,h:3,inq:4,comp:2,risk:['仿品/真偽'],note:'健身族群，可搭配泰拳館合作',art:'shorts',title:'YOKKAO 泰拳褲 正品 泰國代購 泰拳 拳擊 健身',where:'YOKKAO 官方門市與官網（門市地點以官網為準）\n曼谷 MBK Center 泰拳用品店',desc:'泰國泰拳品牌，緞面材質、高開衩設計\n適合泰拳、拳擊、健身訓練\n泰國尺碼偏小，下單前請量腰圍並對照尺寸表\n附品牌吊牌'},
 {name:'Carnival 曼谷潮牌短 T',cat:'服飾配件',thb:1490,g:260,l:30,w:25,h:3,inq:3,comp:2,risk:[],note:'',art:'tee',title:'Carnival 曼谷潮牌 短T 泰國代購 正品附吊牌',where:'Carnival 曼谷門市（Siam 商圈）\nCarnival 泰國官網',desc:'曼谷人氣街頭潮牌\n聯名與限量款常秒殺，可接受預約代搶\n純棉短 T，提供尺寸表\n附吊牌與購買收據'},
-{name:'Fairtex 泰拳手套',cat:'泰拳用品',thb:2600,g:750,l:32,w:22,h:16,inq:4,comp:3,risk:[],note:'材積重過大，運費要反映在售價',art:'glove',title:'Fairtex 泰拳手套 真皮 泰國代購',where:'Fairtex 官方門市（曼谷，地點以官網為準）\n曼谷 MBK Center 泰拳用品店',desc:'泰國泰拳老牌，真皮製作\n10oz、12oz、14oz、16oz 可選\n附品牌包裝'},
-{name:'Karmakamet 擴香瓶',cat:'香氛保養',thb:1350,g:420,l:10,w:10,h:18,inq:4,comp:3,risk:['液體/電池','易碎'],note:'含液體，先確認物流能否承運',art:'diffuser',title:'Karmakamet 擴香瓶 曼谷香氛 泰國代購',where:'Karmakamet Original Store（曼谷 Chatuchak 洽圖洽市集）\n曼谷 EmQuartier、CentralWorld 等商場門市',desc:'曼谷香氛品牌，復古藥櫃風格包裝\n多款招牌香味可選\n附品牌紙盒，易碎品雙層包裝'},
+{name:'Fairtex 泰拳手套',cat:'泰拳用品',thb:2000,g:750,l:32,w:22,h:16,inq:4,comp:3,risk:[],note:'材積重過大，運費要反映在售價',art:'glove',title:'Fairtex 泰拳手套 真皮 泰國代購',where:'Fairtex 官方門市（曼谷，地點以官網為準）\n曼谷 MBK Center 泰拳用品店',desc:'泰國泰拳老牌，真皮製作\n10oz、12oz、14oz、16oz 可選\n附品牌包裝'},
+{name:'Karmakamet 擴香瓶',cat:'香氛保養',thb:1250,g:420,l:10,w:10,h:18,inq:4,comp:3,risk:['液體/電池','易碎'],note:'含液體，先確認物流能否承運',art:'diffuser',title:'Karmakamet 擴香瓶 曼谷香氛 泰國代購',where:'Karmakamet Original Store（曼谷 Chatuchak 洽圖洽市集）\n曼谷 EmQuartier、CentralWorld 等商場門市',desc:'曼谷香氛品牌，復古藥櫃風格包裝\n多款招牌香味可選\n附品牌紙盒，易碎品雙層包裝'},
 {name:'THANN 精油保養組',cat:'香氛保養',thb:1800,g:380,l:18,w:12,h:8,inq:4,comp:3,risk:['化粧品登錄','液體/電池'],note:'須完成化粧品產品登錄才能上架',art:'bottle',title:'THANN 精油保養組 泰國代購',where:'曼谷 Siam Paragon、CentralWorld 等百貨專櫃\n素萬那普機場免稅店',desc:'泰國天然香氛保養品牌\n全新未拆封，附購買收據'},
 {name:'NaRaYa 緞面小包',cat:'包款',thb:390,g:120,l:22,w:15,h:4,inq:4,comp:5,risk:[],note:'單價偏低，建議 3 入組合包',art:'bag',title:'NaRaYa 曼谷包 緞面蝴蝶結 小包 泰國代購',where:'NaRaYa 曼谷旗艦店（Ploenchit 一帶）\n曼谷各大商場門市\n素萬那普機場門市',desc:'泰國國民布包品牌，緞面蝴蝶結經典款\n輕巧好收納，適合送禮\n多色可選，請於聊聊指定'},
 {name:'泰國五塔標行軍散',cat:'藥品',thb:60,g:20,l:6,w:4,h:2,inq:5,comp:5,risk:['藥品/保健'],note:'藥品不可在蝦皮販售，僅供對照',art:'tin',title:'泰國五塔標行軍散',where:'泰國 7-Eleven、藥局',desc:''},
 {name:'泰式零食禮盒',cat:'食品',thb:350,g:900,l:30,w:22,h:10,inq:4,comp:5,risk:['食品'],note:'含肉製品禁止輸入，重量大運費高',art:'snack',title:'泰國零食禮盒 泰國代購',where:'Big C、Tops、7-Eleven',desc:'泰國超市人氣零食組合'},
-{name:'Jim Thompson 泰絲領帶',cat:'絲織品',thb:2500,g:120,l:24,w:10,h:4,inq:3,comp:2,risk:[],note:'父親節、商務送禮',art:'scarf',title:'Jim Thompson 泰絲領帶 泰國代購 父親節送禮',where:'Jim Thompson 泰絲旗艦店（曼谷 Surawong Road）\nJim Thompson House 泰絲博物館商店\nJim Thompson Outlet（曼谷 Sukhumvit 93）\n素萬那普機場分店',desc:'100% 泰絲，手工收邊\n大象、幾何經典圖案\n附品牌禮盒'},
-{name:'Butterbear 奶油熊周邊吊飾',cat:'公仔潮玩',thb:890,g:180,l:16,w:12,h:8,inq:5,comp:4,risk:['仿品/真偽'],note:'曼谷人氣 IP，熱門款要排隊',art:'box',title:'Butterbear 奶油熊 泰國官方周邊 吊飾 泰國代購',where:'Butterbear 曼谷官方店（地點以官方社群公告為準）\nButterbear 泰國官方線上商店',desc:'泰國人氣奶油熊官方周邊\n全新附吊牌，附泰國門市收據\n熱門款需排隊，到貨時間依實際購得為準'},
+{name:'Jim Thompson 泰絲領帶',cat:'絲織品',thb:2950,g:120,l:24,w:10,h:4,inq:3,comp:2,risk:[],note:'父親節、商務送禮',art:'scarf',title:'Jim Thompson 泰絲領帶 泰國代購 父親節送禮',where:'Jim Thompson 泰絲旗艦店（曼谷 Surawong Road）\nJim Thompson House 泰絲博物館商店\nJim Thompson Outlet（曼谷 Sukhumvit 93）\n素萬那普機場分店',desc:'100% 泰絲，手工收邊\n大象、幾何經典圖案\n附品牌禮盒'},
+{name:'Butterbear 奶油熊周邊吊飾',cat:'公仔潮玩',thb:890,g:180,l:16,w:12,h:8,inq:3,comp:5,risk:['仿品/真偽'],note:'曼谷人氣 IP，熱門款要排隊',art:'box',title:'Butterbear 奶油熊 泰國官方周邊 吊飾 泰國代購',where:'Butterbear 曼谷官方店（地點以官方社群公告為準）\nButterbear 泰國官方線上商店',desc:'泰國人氣奶油熊官方周邊\n全新附吊牌，附泰國門市收據\n熱門款需排隊，到貨時間依實際購得為準'},
 {name:'GMMTV 泰劇官方周邊',cat:'公仔潮玩',thb:900,g:300,l:25,w:18,h:4,inq:4,comp:3,risk:['仿品/真偽'],note:'粉絲客群，活動限定品溢價高',art:'gift',title:'GMMTV 泰劇官方周邊 正版 泰國代購',where:'GMMTV 官方線上商店\n曼谷粉絲見面會、演唱會周邊攤位',desc:'泰國 GMMTV 官方正版周邊\n活動限定品，數量有限\n附官方包裝與購買證明'},
 {name:'泰國紅寶石 925 銀墜鍊',cat:'飾品',thb:3500,g:20,l:8,w:6,h:3,inq:2,comp:2,risk:['仿品/真偽'],note:'需寶石說明卡建立信任',art:'ring',title:'泰國天然紅寶石 925 銀墜鍊 泰國代購',where:'曼谷 Silom、Mahesak 路珠寶街（Jewelry Trade Center 一帶）\n尖竹汶 Chanthaburi 週末寶石市場',desc:'泰國天然寶石，925 銀台鑲嵌\n可代請店家開立寶石說明卡\n尺寸、克拉數依實品標示'},
 {name:'泰國 96.5% 金飾小吊墜',cat:'飾品',thb:15000,g:15,l:6,w:5,h:2,inq:3,comp:2,risk:[],note:'金價每日變動，需當日報價；攜帶黃金入境依規定申報',art:'amulet',title:'泰國金飾 96.5% 泰金 小吊墜 泰國代購',where:'曼谷中國城耀華力路（Yaowarat）金行',desc:'泰國標準 96.5% 黃金\n依當日金價計價，下單前請聊聊報價\n附金行保證卡'},
 {name:'象神黃銅吊墜',cat:'佛牌宗教',thb:800,g:30,l:6,w:4,h:2,inq:3,comp:3,risk:['仿品/真偽'],note:'',art:'amulet',title:'泰國象神吊墜 黃銅 寺廟請回 泰國代購',where:'曼谷 Tha Prachan 佛牌市場\n北柳府 Wat Saman Rattanaram 象神廟周邊',desc:'泰國寺廟周邊請回，黃銅材質\n可加購項鍊\n屬信仰收藏品，不宣稱任何功效'},
 {name:'泰拳 Mongkon 頭箍與 Prajiad 臂環',cat:'泰拳用品',thb:1800,g:250,l:30,w:20,h:5,inq:2,comp:1,risk:[],note:'小眾收藏，可搭泰拳館',art:'shorts',title:'泰拳 Mongkon 頭箍 Prajiad 臂環 手工 泰國代購',where:'曼谷 MBK Center 泰拳用品店\n泰拳館附設商店',desc:'泰拳傳統頭箍與臂環，手工編織\n適合收藏、拍攝與表演\n可選顏色'},
 {name:'沙功那空手工藍染圍巾',cat:'絲織品',thb:1200,g:150,l:25,w:20,h:3,inq:2,comp:1,risk:[],note:'文青客群，競爭少',art:'scarf',title:'泰國沙功那空藍染圍巾 手工天然染 泰國代購',where:'沙功那空府 Sakon Nakhon 藍染工坊\n曼谷 OTOP 展售會、Chatuchak 手作攤',desc:'泰國東北天然藍染，手工棉麻\n每條色澤略有不同\n輕薄好攜帶'},
-{name:'Karmakamet 線香與香包',cat:'香氛保養',thb:690,g:150,l:20,w:8,h:4,inq:4,comp:3,risk:[],note:'非液體，比擴香好寄',art:'diffuser',title:'Karmakamet 線香 香包 曼谷香氛 泰國代購',where:'Karmakamet Original Store（曼谷 Chatuchak 洽圖洽市集）\n曼谷 EmQuartier、CentralWorld 等商場門市',desc:'曼谷香氛品牌經典線香與香包\n非液體，方便寄送\n多款香味可選'},
+{name:'Karmakamet 線香與香包',cat:'香氛保養',thb:410,g:150,l:20,w:8,h:4,inq:4,comp:3,risk:[],note:'單包 410 THB，建議 2–3 入組合',art:'diffuser',title:'Karmakamet 線香 香包 曼谷香氛 泰國代購',where:'Karmakamet Original Store（曼谷 Chatuchak 洽圖洽市集）\n曼谷 EmQuartier、CentralWorld 等商場門市',desc:'曼谷香氛品牌經典線香與香包\n非液體，方便寄送\n多款香味可選'},
 {name:'Greyhound Original 帽子',cat:'服飾配件',thb:1290,g:150,l:25,w:20,h:13,inq:2,comp:2,risk:[],note:'帽子材積大',art:'tee',title:'Greyhound Original 帽子 泰國代購',where:'Greyhound Original 曼谷門市（Siam Paragon 等商場）',desc:'泰國設計品牌 Greyhound Original\n附吊牌\n可調式帽圍'},
 {name:'班加隆五彩瓷小茶杯',cat:'飾品',thb:1500,g:450,l:12,w:12,h:10,inq:2,comp:1,risk:['易碎'],note:'易碎，包材成本高',art:'tin',title:'泰國班加隆五彩瓷 小茶杯 手工描金 泰國代購',where:'龍仔厝府 Don Kai Dee 班加隆工坊村\n曼谷 Chatuchak 洽圖洽市集陶瓷區',desc:'泰國宮廷風五彩瓷，手工描金\n附禮盒\n易碎品加強包裝'}
 ];
@@ -254,10 +258,45 @@ gift:G('<rect x="24" y="40" width="52" height="40" fill="#c2185b"/><rect x="20" 
 const CATART={'佛牌宗教':'amulet','公仔潮玩':'box','絲織品':'scarf','服飾配件':'tee','泰拳用品':'shorts','飾品':'ring','香氛保養':'bottle','食品':'snack','包款':'bag','藥品':'tin'};
 const IMGS=/*IMGS*/{"s3": {"u": "https://commons.wikimedia.org/wiki/File:Silk_loom_at_Jim_Thompson_store_by_Don_Ramey_Logan.jpg", "l": "CC BY 4.0", "a": "Don Ramey Logan", "k": "similar"}, "s5": {"u": "https://commons.wikimedia.org/wiki/File:Muay_Thai_shorts.jpg", "l": "Public domain", "a": "muay-siam.com", "k": "similar"}, "s6": {"u": "https://commons.wikimedia.org/wiki/File:Siam_Sqaure_23-2-2008_P2.JPG", "l": "CC BY 3.0", "a": "Sry85", "k": "place"}, "s7": {"u": "https://commons.wikimedia.org/wiki/File:Boxing_gloves.jpg", "l": "CC BY 2.5", "a": "Andman8", "k": "similar"}, "s8": {"u": "https://commons.wikimedia.org/wiki/File:Aroma_Diffuser.jpg", "l": "CC BY-SA 4.0", "a": "The Mo1111", "k": "similar"}, "s11": {"u": "https://commons.wikimedia.org/wiki/File:Herbal_medicine_cabinet_2023.jpg", "l": "CC BY-SA 4.0", "a": "Athikhun.suw", "k": "similar"}, "s12": {"u": "https://commons.wikimedia.org/wiki/File:Thai_snacks_at_WMCON2018.jpg", "l": "CC BY-SA 4.0", "a": "Athikhun.suw", "k": "similar"}, "s13": {"u": "https://commons.wikimedia.org/wiki/File:L85HS19_Blake_vincent_scot_stiped_silk_necktie_2.jpg", "l": "CC BY-SA 4.0", "a": "Bvneckties", "k": "similar"}, "s14": {"u": "https://commons.wikimedia.org/wiki/File:2024-May_-_Bangkok_Thailand_-_EMSphere%27s_%22Butterbear%22_store_-_img_01.jpg", "l": "CC BY 4.0", "a": "Chainwit.", "k": "place"}, "s16": {"u": "https://commons.wikimedia.org/wiki/File:Anonymous_Pendant_with_rubies_and_opals.jpg", "l": "CC0", "a": "", "k": "similar"}, "s17": {"u": "https://commons.wikimedia.org/wiki/File:Bangkok_Yaowarat1.jpg", "l": "CC BY-SA 4.0", "a": "Sayompoo Setabhrahmana", "k": "place"}, "s18": {"u": "https://commons.wikimedia.org/wiki/File:Wat_Saman_Rattanaram,Chachoengsao,Thailand_(98).jpg", "l": "CC BY-SA 4.0", "a": "กสิณธร ราชโอรส", "k": "place"}, "s19": {"u": "https://commons.wikimedia.org/wiki/File:Mongkhon_in_Singapore_(4).jpg", "l": "CC BY-SA 4.0", "a": "B20180", "k": "similar"}, "s21": {"u": "https://commons.wikimedia.org/wiki/File:Thailand_Temple_Offering_(459465584).jpg", "l": "CC BY 2.0", "a": "Steve Evans", "k": "similar"}, "s0": {"u": "https://commons.wikimedia.org/wiki/File:Khun_Paen_Wat_Bang_Krang.png", "l": "CC BY-SA 4.0", "a": "Somdej.watrakang", "k": "similar"}, "s1": {"u": "https://commons.wikimedia.org/wiki/File:POP_MART_Crybaby_beachside_inflatables_at_Pattaya_Beach,_Thailand.jpg", "l": "CC0", "a": "Gkm563", "k": "ip"}, "s2": {"u": "https://commons.wikimedia.org/wiki/File:Labubu_Pop_Mart_store_in_New_York_City.jpg", "l": "CC BY 4.0", "a": "Thelabubucollector", "k": "place"}}/*END*/;
 const pic=x=>(typeof x.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.photo))?`<img src="${x.photo}" alt="">`:IMGS[x.id]&&!x.noReal?`<img src="img/${esc(x.id)}.jpg" alt="${esc(x.name)}" loading="lazy">`:(ART[x.art]||ART[CATART[x.cat]]||ART.gift);
+const SURVEY={date:'2026-12-17',how:'免費網路搜尋：品牌官網、新聞、台灣拍賣與媒體。沒有使用付費資料，也沒有蝦皮後台的實際搜尋量。'};
+/* st: 1 已查證 2 部分查證 0 未查證 3 法規排除；was: 調查前的舊值，只有你沒改過的欄位才會被更新 */
+const RES={
+s0:{st:2,ev:'台灣 Yahoo 拍賣有大量泰國佛牌刊登，價格 NT$988–12,200，表示有既有需求，也有不少賣家。泰國請牌價依寺廟差很大，1,500 THB 未查證。',src:[['Yahoo 奇摩拍賣','https://tw.bid.yahoo.com/']]},
+s1:{st:2,ev:'ICONSIAM 的 POP MART 全球地標店有泰國限定嘟嘟車 CRYBABY；eBay 轉售約 US$104–155，限定款仍有溢價。芭達雅 POP ON THE BEACH 活動已於 2026/8/2 結束。1,290 THB 未查證。',src:[['Thairath：芭達雅 CRYBABY 活動','https://en.thairath.co.th/lifestyle/travel/2942905']]},
+s2:{st:2,was:{inq:5},ev:'泰國 Labubu 二手價從 2024 年底開始下跌（盲盒高峰曾到 3,000 THB），2025/10 路透報導轉售價持續下滑，主因是供貨大增。代購溢價變小，詢問度由 5 調為 3。',src:[['Malay Mail 2024/12','https://www.malaymail.com/news/life/2024/12/02/the-labubu-bubble-bursts-resale-prices-crash-in-thailand/158643'],['The Star 2025/10','https://www.thestar.com.my/aseanplus/aseanplus-news/2025/10/23/resale-market-going-from-labubu-boom-to-labubu-lull']]},
+s3:{st:1,was:{thb:2900},ev:'官網泰絲方巾 5,500–8,500 THB，原估 2,900 太低，已改為 5,500。',src:[['Jim Thompson 官網','https://www.jimthompson.com/']]},
+s4:{st:0,ev:'這輪沒有查到可靠的公開售價。'},
+s5:{st:1,ev:'官網泰拳褲 1,300–2,500 THB，1,650 落在區間內。',src:[['YOKKAO 泰國官網','https://th.yokkao.com/']]},
+s6:{st:0,ev:'查不到公開售價。'},
+s7:{st:2,was:{thb:2600},ev:'Muay Thai Citizen 稱 BGV1 在曼谷約 2,000 THB（文章未註日期）；官網國際售價 US$139；聯名限定款 5,500 THB。改為 2,000。',src:[['Muay Thai Citizen','https://www.muaythaicitizen.com/?p=3548'],['Fairtex 泰國官網（限定款）','https://th.fairtex.com/products/fairtex-x-royal-enfield-limited-edition-gloves']]},
+s8:{st:1,was:{thb:1350},ev:'擴香瓶 1,250 THB 起（香包 410、香氛油 480）。改為 1,250。',src:[['ProductNation 價格整理','https://productnation.co/th/29340/']]},
+s9:{st:0,ev:'查不到泰銖售價（日本 320ml 身體乳 ¥3,960 供參考）。另需化粧品登錄，目前列為不可上架。',src:[['@cosme','https://www.cosme.net/products/2953625/']]},
+s10:{st:1,ev:'官網 295–1,050 THB，390 在區間內，但單件仍低於 NT$500 門檻。',src:[['NaRaYa 官網','https://www.naraya.com/']]},
+s11:{st:3,ev:'藥品，不能在蝦皮販售，不需查價。'},
+s12:{st:3,ev:'食品類有輸入規定且重量大，不需查價。'},
+s13:{st:1,was:{thb:2500},ev:'官網領帶原價 2,950–3,500 THB，特價品 1,475–2,507。改為 2,950。',src:[['Jim Thompson 官網領帶','https://www.jimthompson.com/products/pa-ka-mart-silk-tie-white']]},
+s14:{st:1,was:{inq:5,comp:4},ev:'台灣已有 Butterbear 官方快閃店與咖啡巡迴（台南、高雄、台北 101、東區），代購需求下降。詢問度 5→3，競爭度 4→5。',src:[['食尚玩家','https://supertaste.tvbs.com.tw/pack/358254']]},
+s15:{st:2,ev:'官方寫真書 590、小卡組 450、演唱會 DVD 1,590、應援棒 1,990 THB（2023 年資料）。900 THB 在合理區間。',src:[['Buyandship 2023','https://buyandship.com.my/blog/2023/02/23/how-to-shop-gmmtv-from-thailand-ship-to-malaysia-score-your-fave-thai-tv-series-merchandise']]},
+s16:{st:0,ev:'寶石價差極大，這輪沒查。'},
+s17:{st:1,ev:'2026/12/5 泰國金飾賣出價 61,750 THB／baht 重（15.16 g，96.5%），約 4,070 THB/g；15,000 THB 約可買 3.5 g（含工錢）。金價每天變。',src:[['The Nation 2026/12/5','https://www.nationthailand.com/business/trading-investment/40074300']]},
+s18:{st:0,ev:'這輪沒查。'},
+s19:{st:0,ev:'這輪沒查。'},
+s20:{st:0,ev:'這輪沒查。'},
+s21:{st:1,was:{thb:690},ev:'香包 410 THB、香氛油 480 THB。單件低於門檻，改為 410，建議組合販售。',src:[['ProductNation 價格整理','https://productnation.co/th/29340/']]},
+s22:{st:0,ev:'查不到帽子售價。',src:[['Bangkok Post（品牌背景）','https://www.bangkokpost.com/life/tech/421821/sst-buys-greyhound-for-b1-85bn']]},
+s23:{st:0,ev:'這輪沒查。'}
+};
+const CANDS=[
+{n:'garmenti 包款',ev:'台灣媒體稱「BV 平替」，台灣售價約 NT$2,000 內。泰銖價待查。',src:['2026 泰國必買包包 TOP10','https://www.funliday.com/posts/?p=36052']},
+{n:'PonyTwentyeight 尼龍包',ev:'台灣 Yahoo 購物已有販售（約 NT$2,108），代購要比價後才有空間。',src:['Yahoo 購物中心','https://tw.buy.yahoo.com/brands/53652258']},
+{n:'GENTLEWOMAN 托特包',ev:'曼谷人氣品牌，台灣旅遊文常推，但帆布托特單價可能低於門檻。泰銖價待查。',src:['Inside Retail','https://insideretail.asia/2024/09/03/behind-thailands-most-sought-after-fashion-brand-gentlewoman/']},
+{n:'MATTER MAKERS 包款',ev:'Siam Center 旗艦店，台灣媒體有介紹。泰銖價待查。',src:['2026 泰國必買包包 TOP10','https://www.funliday.com/posts/?p=36052']}
+];
+const ST=['未查證','已查證','部分查證','法規排除'],STC=['no','ok','mid','rk'];
 const K='thaiSel.v1';
 let S;
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.items)return d}catch(e){}return null};
-const fresh=()=>({seedVer:2,p:{...DEF_P},items:SEED.map((x,i)=>({id:'s'+i,price:'',...x}))});
+const fresh=()=>({seedVer:2,resDate:SURVEY.date,p:{...DEF_P},items:SEED.map((x,i)=>({id:'s'+i,price:'',...x}))});
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const hist=[];
 const push=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()};
@@ -286,6 +325,7 @@ function calc(x,p){
  return{vol,cg,landed,price,profit,mg,pOK,iOK,wOK,hard,score,v};
 }
 
+function renderRes(rows){const cnt=[0,0,0,0];rows.forEach(r=>{const z=RES[r.x.id];if(z)cnt[z.st]++});const el=$('res');el.innerHTML=`<h2>市場調查</h2><p>最近一次：<b>${SURVEY.date}</b>　已查證 ${cnt[1]}・部分查證 ${cnt[2]}・未查證 ${cnt[0]}・法規排除 ${cnt[3]}</p><p class="note">${esc(SURVEY.how)} 要更新時，對 Claude 說「更新選品」，會照 RESEARCH.md 的步驟重查並更新這頁。</p><h3>新候選（還沒查到泰銖價，未列入評分）</h3><ul></ul>`;const ul=el.querySelector('ul');CANDS.forEach(c=>{const li=document.createElement('li'),b=document.createElement('b'),a=document.createElement('a');b.textContent=c.n;a.href=c.src[1];a.textContent=c.src[0];a.target='_blank';a.rel='noopener';li.append(b,'：'+c.ev+' 來源：',a);ul.append(li)})}
 function render(){
  const p=S.p,q=$('q').value.trim().toLowerCase(),f=$('flt').value;
  const rows=S.items.map(x=>({x,c:calc(x,p)})).sort((a,b)=>a.c.v-b.c.v||b.c.score-a.c.score);
@@ -293,12 +333,13 @@ function render(){
  const pass=rows.filter(r=>r.c.v<3);
  const avg=pass.length?pass.reduce((s,r)=>s+r.c.profit,0)/pass.length:0;
  $('sum').innerHTML=`<div><b>${c1}</b><span>優先上架</span></div><div><b>${c2}</b><span>可上架</span></div><div><b>${rows.length-c1-c2}</b><span>再評估 / 淘汰</span></div><div><b>${fmt(avg)}</b><span>可上架商品平均每件毛利（台幣）</span></div>`;
+ renderRes(rows);
  const vis=rows.filter(r=>(!q||(r.x.name+r.x.cat).toLowerCase().includes(q))&&(f==='all'||(f==='pass'?r.c.v<3:r.c.v>=3)));
  const VT=['','優先上架','可上架','再評估'];
  $('list').innerHTML=vis.length?vis.map(({x,c})=>`<article class="it">
 <div class="pw"><button class="pic" type="button" data-v="${esc(x.id)}" aria-label="看商品說明" style="padding:0;min-height:0">${pic(x)}</button><div class="sc ${c.score>=70?'':c.score>=50?'mid':'low'}" aria-label="總分">${c.score}</div></div>
 <div><h3>${esc(x.name)}</h3><div class="cat">${esc(x.cat)}${x.note?'・'+esc(x.note):''}</div>
-<div class="tags"><span class="t ${c.pOK?'ok':'no'}">${c.pOK?'✓':'✗'} 高單價</span><span class="t ${c.iOK?'ok':'no'}">${c.iOK?'✓':'✗'} 高詢問 ${n(x.inq)}/5</span><span class="t ${c.wOK?'ok':'no'}">${c.wOK?'✓':'✗'} 輕小 ${fmt(c.cg)}g</span>${(x.risk||[]).map(r=>`<span class="t rk">⚠ ${esc(r)}</span>`).join('')}</div>
+<div class="tags"><span class="t ${c.pOK?'ok':'no'}">${c.pOK?'✓':'✗'} 高單價</span><span class="t ${c.iOK?'ok':'no'}">${c.iOK?'✓':'✗'} 高詢問 ${n(x.inq)}/5</span><span class="t ${c.wOK?'ok':'no'}">${c.wOK?'✓':'✗'} 輕小 ${fmt(c.cg)}g</span>${(x.risk||[]).map(r=>`<span class="t rk">⚠ ${esc(r)}</span>`).join('')}${RES[x.id]?`<span class="t rs ${STC[RES[x.id].st]}">${ST[RES[x.id].st]}</span>`:''}</div>
 <div class="nums"><div>建議售價<b>NT$ ${fmt(c.price)}</b></div><div>落地成本<b>NT$ ${fmt(c.landed)}</b></div><div>每件毛利<b style="color:${c.profit>0?'var(--ok)':'var(--bad)'}">NT$ ${fmt(c.profit)}</b></div><div>毛利率<b>${Math.round(c.mg*100)}%</b></div></div></div>
 <div><div class="verdict v${c.v}">${c.hard?'不可上架':VT[c.v]}</div><div class="acts"><button class="pk" data-v="${esc(x.id)}" type="button">說明與購入點</button><button class="alt" data-e="${esc(x.id)}" type="button">編輯</button><button class="alt" data-d="${esc(x.id)}" type="button">刪除</button></div></div>
 </article>`).join(''):'<p class="note">沒有符合條件的商品。</p>';
@@ -332,6 +373,7 @@ function openDetail(id){const x=S.items.find(i=>i.id===id);if(!x)return;viewId=i
  else if(cr&&!x.noReal){c.innerHTML='';c.append('實景參考照：'+(cr.a||'Wikimedia Commons')+'，'+cr.l+'，');const a=document.createElement('a');a.href=cr.u;a.textContent='來源';a.target='_blank';a.rel='noopener';c.append(a);c.append('。'+({similar:'這是同類商品的照片，不是該品牌的實品。',place:'這是購入地點或門市的照片，不是商品本身。',ip:'這是同一個 IP 在泰國的實景照，不是商品本身。'}[cr.k]||'')+'這張照片是共享授權，轉用要標示作者；上架時最好換成你在門市拍的實品照。')}
  else c.textContent='目前是示意插圖，找不到合適的共享授權實景照。上架請用你在門市實拍的照片。';
  const w=L(x.where);$('ddWhere').innerHTML=w.length?w.map(v=>`<li>${esc(v)}</li>`).join(''):'<li>尚未填寫，按「編輯內容」新增</li>';
+ {const r=RES[x.id],box=$('ddRes');box.innerHTML='';if(!r){box.textContent='這是你自己新增的商品，沒有調查紀錄。'}else{const b=document.createElement('b');b.textContent=ST[r.st]+'（'+SURVEY.date+'）';box.append(b,document.createElement('br'),r.ev);(r.src||[]).forEach(([t,u])=>{box.append(document.createElement('br'),'來源：');const a=document.createElement('a');a.href=u;a.textContent=t;a.target='_blank';a.rel='noopener';box.append(a)})}}
  $('ddTitle').value=x.title||x.name;$('ddDesc').value=listing(x);if(!$('dd').open)$('dd').showModal()}
 const cp=async(id,m)=>{try{await navigator.clipboard.writeText($(id).value);toast(m)}catch(e){$(id).select();toast('請手動複製（已全選）')}};
 $('cpT').onclick=()=>cp('ddTitle','已複製標題');$('cpD').onclick=()=>cp('ddDesc','已複製說明');
@@ -356,7 +398,7 @@ $('reset').onclick=()=>{push();S=fresh();bindParams();$('iod').close();render();
 
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200)}
 
-function start(d){S=(d&&d.items)?d:(load()||fresh());S.p={...DEF_P,...S.p};if((S.seedVer|0)<2){const have=new Set(S.items.map(x=>x.id));SEED.forEach((x,i)=>{if(!have.has('s'+i))S.items.push({id:'s'+i,price:'',...x})});S.seedVer=2}S.items.forEach(x=>{const m=/^s(\d+)$/.exec(x.id),sd=m&&SEED[+m[1]];if(sd)['art','title','where','desc'].forEach(k=>{if(!x[k])x[k]=sd[k]})});bindParams();render()}
+function start(d){S=(d&&d.items)?d:(load()||fresh());S.p={...DEF_P,...S.p};if((S.seedVer|0)<2){const have=new Set(S.items.map(x=>x.id));SEED.forEach((x,i)=>{if(!have.has('s'+i))S.items.push({id:'s'+i,price:'',...x})});S.seedVer=2}if(S.resDate!==SURVEY.date){S.items.forEach(x=>{const r=RES[x.id];if(r&&r.was)for(const k in r.was){const sd=SEED[+x.id.slice(1)];if(n(x[k])===r.was[k])x[k]=sd[k]}});S.resDate=SURVEY.date}S.items.forEach(x=>{const m=/^s(\d+)$/.exec(x.id),sd=m&&SEED[+m[1]];if(sd)['art','title','where','desc'].forEach(k=>{if(!x[k])x[k]=sd[k]})});bindParams();render()}
 const h=window.claude?.hot;
 h?.snapshot?.(()=>S);
 h?.ready?h.ready(start):start(h?.data??null);
