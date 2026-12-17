@@ -185,7 +185,7 @@ textarea{min-height:120px;font-size:14px}
 <div class="dd">
 <div><div class="pic" id="ddPic"></div>
 <div class="up"><label>上傳自己的照片<input type="file" id="ddFile" accept="image/*"></label><button class="alt" type="button" id="ddRm">改回插圖</button></div>
-<p class="note">插圖只是示意。上架請用你在門市實拍的照片，不要直接用品牌官網圖，以免被檢舉侵權下架。</p></div>
+<p class="note" id="ddCred"></p></div>
 <div><h3 style="margin-top:0">購入地點</h3><ul class="where" id="ddWhere"></ul>
 <h3>蝦皮標題</h3><input id="ddTitle" readonly>
 <div class="up"><button class="alt" type="button" id="cpT">複製標題</button></div></div>
@@ -223,7 +223,18 @@ const SEED=[
 {name:'THANN 精油保養組',cat:'香氛保養',thb:1800,g:380,l:18,w:12,h:8,inq:4,comp:3,risk:['化粧品登錄','液體/電池'],note:'須完成化粧品產品登錄才能上架',art:'bottle',title:'THANN 精油保養組 泰國代購',where:'曼谷 Siam Paragon、CentralWorld 等百貨專櫃\n素萬那普機場免稅店',desc:'泰國天然香氛保養品牌\n全新未拆封，附購買收據'},
 {name:'NaRaYa 緞面小包',cat:'包款',thb:390,g:120,l:22,w:15,h:4,inq:4,comp:5,risk:[],note:'單價偏低，建議 3 入組合包',art:'bag',title:'NaRaYa 曼谷包 緞面蝴蝶結 小包 泰國代購',where:'NaRaYa 曼谷旗艦店（Ploenchit 一帶）\n曼谷各大商場門市\n素萬那普機場門市',desc:'泰國國民布包品牌，緞面蝴蝶結經典款\n輕巧好收納，適合送禮\n多色可選，請於聊聊指定'},
 {name:'泰國五塔標行軍散',cat:'藥品',thb:60,g:20,l:6,w:4,h:2,inq:5,comp:5,risk:['藥品/保健'],note:'藥品不可在蝦皮販售，僅供對照',art:'tin',title:'泰國五塔標行軍散',where:'泰國 7-Eleven、藥局',desc:''},
-{name:'泰式零食禮盒',cat:'食品',thb:350,g:900,l:30,w:22,h:10,inq:4,comp:5,risk:['食品'],note:'含肉製品禁止輸入，重量大運費高',art:'snack',title:'泰國零食禮盒 泰國代購',where:'Big C、Tops、7-Eleven',desc:'泰國超市人氣零食組合'}
+{name:'泰式零食禮盒',cat:'食品',thb:350,g:900,l:30,w:22,h:10,inq:4,comp:5,risk:['食品'],note:'含肉製品禁止輸入，重量大運費高',art:'snack',title:'泰國零食禮盒 泰國代購',where:'Big C、Tops、7-Eleven',desc:'泰國超市人氣零食組合'},
+{name:'Jim Thompson 泰絲領帶',cat:'絲織品',thb:2500,g:120,l:24,w:10,h:4,inq:3,comp:2,risk:[],note:'父親節、商務送禮',art:'scarf',title:'Jim Thompson 泰絲領帶 泰國代購 父親節送禮',where:'Jim Thompson 泰絲旗艦店（曼谷 Surawong Road）\nJim Thompson House 泰絲博物館商店\nJim Thompson Outlet（曼谷 Sukhumvit 93）\n素萬那普機場分店',desc:'100% 泰絲，手工收邊\n大象、幾何經典圖案\n附品牌禮盒'},
+{name:'Butterbear 奶油熊周邊吊飾',cat:'公仔潮玩',thb:890,g:180,l:16,w:12,h:8,inq:5,comp:4,risk:['仿品/真偽'],note:'曼谷人氣 IP，熱門款要排隊',art:'box',title:'Butterbear 奶油熊 泰國官方周邊 吊飾 泰國代購',where:'Butterbear 曼谷官方店（地點以官方社群公告為準）\nButterbear 泰國官方線上商店',desc:'泰國人氣奶油熊官方周邊\n全新附吊牌，附泰國門市收據\n熱門款需排隊，到貨時間依實際購得為準'},
+{name:'GMMTV 泰劇官方周邊',cat:'公仔潮玩',thb:900,g:300,l:25,w:18,h:4,inq:4,comp:3,risk:['仿品/真偽'],note:'粉絲客群，活動限定品溢價高',art:'gift',title:'GMMTV 泰劇官方周邊 正版 泰國代購',where:'GMMTV 官方線上商店\n曼谷粉絲見面會、演唱會周邊攤位',desc:'泰國 GMMTV 官方正版周邊\n活動限定品，數量有限\n附官方包裝與購買證明'},
+{name:'泰國紅寶石 925 銀墜鍊',cat:'飾品',thb:3500,g:20,l:8,w:6,h:3,inq:2,comp:2,risk:['仿品/真偽'],note:'需寶石說明卡建立信任',art:'ring',title:'泰國天然紅寶石 925 銀墜鍊 泰國代購',where:'曼谷 Silom、Mahesak 路珠寶街（Jewelry Trade Center 一帶）\n尖竹汶 Chanthaburi 週末寶石市場',desc:'泰國天然寶石，925 銀台鑲嵌\n可代請店家開立寶石說明卡\n尺寸、克拉數依實品標示'},
+{name:'泰國 96.5% 金飾小吊墜',cat:'飾品',thb:15000,g:15,l:6,w:5,h:2,inq:3,comp:2,risk:[],note:'金價每日變動，需當日報價；攜帶黃金入境依規定申報',art:'amulet',title:'泰國金飾 96.5% 泰金 小吊墜 泰國代購',where:'曼谷中國城耀華力路（Yaowarat）金行',desc:'泰國標準 96.5% 黃金\n依當日金價計價，下單前請聊聊報價\n附金行保證卡'},
+{name:'象神黃銅吊墜',cat:'佛牌宗教',thb:800,g:30,l:6,w:4,h:2,inq:3,comp:3,risk:['仿品/真偽'],note:'',art:'amulet',title:'泰國象神吊墜 黃銅 寺廟請回 泰國代購',where:'曼谷 Tha Prachan 佛牌市場\n北柳府 Wat Saman Rattanaram 象神廟周邊',desc:'泰國寺廟周邊請回，黃銅材質\n可加購項鍊\n屬信仰收藏品，不宣稱任何功效'},
+{name:'泰拳 Mongkon 頭箍與 Prajiad 臂環',cat:'泰拳用品',thb:1800,g:250,l:30,w:20,h:5,inq:2,comp:1,risk:[],note:'小眾收藏，可搭泰拳館',art:'shorts',title:'泰拳 Mongkon 頭箍 Prajiad 臂環 手工 泰國代購',where:'曼谷 MBK Center 泰拳用品店\n泰拳館附設商店',desc:'泰拳傳統頭箍與臂環，手工編織\n適合收藏、拍攝與表演\n可選顏色'},
+{name:'沙功那空手工藍染圍巾',cat:'絲織品',thb:1200,g:150,l:25,w:20,h:3,inq:2,comp:1,risk:[],note:'文青客群，競爭少',art:'scarf',title:'泰國沙功那空藍染圍巾 手工天然染 泰國代購',where:'沙功那空府 Sakon Nakhon 藍染工坊\n曼谷 OTOP 展售會、Chatuchak 手作攤',desc:'泰國東北天然藍染，手工棉麻\n每條色澤略有不同\n輕薄好攜帶'},
+{name:'Karmakamet 線香與香包',cat:'香氛保養',thb:690,g:150,l:20,w:8,h:4,inq:4,comp:3,risk:[],note:'非液體，比擴香好寄',art:'diffuser',title:'Karmakamet 線香 香包 曼谷香氛 泰國代購',where:'Karmakamet Original Store（曼谷 Chatuchak 洽圖洽市集）\n曼谷 EmQuartier、CentralWorld 等商場門市',desc:'曼谷香氛品牌經典線香與香包\n非液體，方便寄送\n多款香味可選'},
+{name:'Greyhound Original 帽子',cat:'服飾配件',thb:1290,g:150,l:25,w:20,h:13,inq:2,comp:2,risk:[],note:'帽子材積大',art:'tee',title:'Greyhound Original 帽子 泰國代購',where:'Greyhound Original 曼谷門市（Siam Paragon 等商場）',desc:'泰國設計品牌 Greyhound Original\n附吊牌\n可調式帽圍'},
+{name:'班加隆五彩瓷小茶杯',cat:'飾品',thb:1500,g:450,l:12,w:12,h:10,inq:2,comp:1,risk:['易碎'],note:'易碎，包材成本高',art:'tin',title:'泰國班加隆五彩瓷 小茶杯 手工描金 泰國代購',where:'龍仔厝府 Don Kai Dee 班加隆工坊村\n曼谷 Chatuchak 洽圖洽市集陶瓷區',desc:'泰國宮廷風五彩瓷，手工描金\n附禮盒\n易碎品加強包裝'}
 ];
 const G=(b,c)=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img"><defs><linearGradient id="bgx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2b8"/><stop offset="1" stop-color="#f7b55a"/></linearGradient></defs><rect width="100" height="100" fill="url(#bgx)"/><ellipse cx="50" cy="88" rx="30" ry="5" fill="#00000022"/>${b}</svg>`;
 const ART={
@@ -241,11 +252,12 @@ tin:G('<ellipse cx="50" cy="44" rx="24" ry="9" fill="#e8c766"/><path d="M26 44 V
 snack:G('<rect x="18" y="34" width="64" height="46" rx="4" fill="#f08a00"/><rect x="18" y="34" width="64" height="12" fill="#c2185b"/><circle cx="36" cy="62" r="7" fill="#ffd54f"/><circle cx="56" cy="62" r="7" fill="#8d6e63"/><circle cx="70" cy="62" r="5" fill="#ffd54f"/>'),
 gift:G('<rect x="24" y="40" width="52" height="40" fill="#c2185b"/><rect x="20" y="32" width="60" height="12" fill="#e0457f"/><rect x="46" y="32" width="8" height="48" fill="#ffd54f"/><path d="M50 32 Q36 14 34 28 Q40 32 50 32 Q60 32 66 28 Q64 14 50 32" fill="#ffd54f"/>')};
 const CATART={'佛牌宗教':'amulet','公仔潮玩':'box','絲織品':'scarf','服飾配件':'tee','泰拳用品':'shorts','飾品':'ring','香氛保養':'bottle','食品':'snack','包款':'bag','藥品':'tin'};
-const pic=x=>(typeof x.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.photo))?`<img src="${x.photo}" alt="">`:(ART[x.art]||ART[CATART[x.cat]]||ART.gift);
+const IMGS=/*IMGS*/{"s3": {"u": "https://commons.wikimedia.org/wiki/File:Silk_loom_at_Jim_Thompson_store_by_Don_Ramey_Logan.jpg", "l": "CC BY 4.0", "a": "Don Ramey Logan", "k": "similar"}, "s5": {"u": "https://commons.wikimedia.org/wiki/File:Muay_Thai_shorts.jpg", "l": "Public domain", "a": "muay-siam.com", "k": "similar"}, "s6": {"u": "https://commons.wikimedia.org/wiki/File:Siam_Sqaure_23-2-2008_P2.JPG", "l": "CC BY 3.0", "a": "Sry85", "k": "place"}, "s7": {"u": "https://commons.wikimedia.org/wiki/File:Boxing_gloves.jpg", "l": "CC BY 2.5", "a": "Andman8", "k": "similar"}, "s8": {"u": "https://commons.wikimedia.org/wiki/File:Aroma_Diffuser.jpg", "l": "CC BY-SA 4.0", "a": "The Mo1111", "k": "similar"}, "s11": {"u": "https://commons.wikimedia.org/wiki/File:Herbal_medicine_cabinet_2023.jpg", "l": "CC BY-SA 4.0", "a": "Athikhun.suw", "k": "similar"}, "s12": {"u": "https://commons.wikimedia.org/wiki/File:Thai_snacks_at_WMCON2018.jpg", "l": "CC BY-SA 4.0", "a": "Athikhun.suw", "k": "similar"}, "s13": {"u": "https://commons.wikimedia.org/wiki/File:L85HS19_Blake_vincent_scot_stiped_silk_necktie_2.jpg", "l": "CC BY-SA 4.0", "a": "Bvneckties", "k": "similar"}, "s14": {"u": "https://commons.wikimedia.org/wiki/File:2024-May_-_Bangkok_Thailand_-_EMSphere%27s_%22Butterbear%22_store_-_img_01.jpg", "l": "CC BY 4.0", "a": "Chainwit.", "k": "place"}, "s16": {"u": "https://commons.wikimedia.org/wiki/File:Anonymous_Pendant_with_rubies_and_opals.jpg", "l": "CC0", "a": "", "k": "similar"}, "s17": {"u": "https://commons.wikimedia.org/wiki/File:Bangkok_Yaowarat1.jpg", "l": "CC BY-SA 4.0", "a": "Sayompoo Setabhrahmana", "k": "place"}, "s18": {"u": "https://commons.wikimedia.org/wiki/File:Wat_Saman_Rattanaram,Chachoengsao,Thailand_(98).jpg", "l": "CC BY-SA 4.0", "a": "กสิณธร ราชโอรส", "k": "place"}, "s19": {"u": "https://commons.wikimedia.org/wiki/File:Mongkhon_in_Singapore_(4).jpg", "l": "CC BY-SA 4.0", "a": "B20180", "k": "similar"}, "s21": {"u": "https://commons.wikimedia.org/wiki/File:Thailand_Temple_Offering_(459465584).jpg", "l": "CC BY 2.0", "a": "Steve Evans", "k": "similar"}, "s0": {"u": "https://commons.wikimedia.org/wiki/File:Khun_Paen_Wat_Bang_Krang.png", "l": "CC BY-SA 4.0", "a": "Somdej.watrakang", "k": "similar"}, "s1": {"u": "https://commons.wikimedia.org/wiki/File:POP_MART_Crybaby_beachside_inflatables_at_Pattaya_Beach,_Thailand.jpg", "l": "CC0", "a": "Gkm563", "k": "ip"}, "s2": {"u": "https://commons.wikimedia.org/wiki/File:Labubu_Pop_Mart_store_in_New_York_City.jpg", "l": "CC BY 4.0", "a": "Thelabubucollector", "k": "place"}}/*END*/;
+const pic=x=>(typeof x.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.photo))?`<img src="${x.photo}" alt="">`:IMGS[x.id]&&!x.noReal?`<img src="img/${esc(x.id)}.jpg" alt="${esc(x.name)}" loading="lazy">`:(ART[x.art]||ART[CATART[x.cat]]||ART.gift);
 const K='thaiSel.v1';
 let S;
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.items)return d}catch(e){}return null};
-const fresh=()=>({p:{...DEF_P},items:SEED.map((x,i)=>({id:'s'+i,price:'',...x}))});
+const fresh=()=>({seedVer:2,p:{...DEF_P},items:SEED.map((x,i)=>({id:'s'+i,price:'',...x}))});
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const hist=[];
 const push=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()};
@@ -315,6 +327,10 @@ function listing(x){const t=x.title||x.name;const d=L(x.desc);
  return `${t}\n\n■ 商品特色\n${d.length?d.map(v=>'・'+v).join('\n'):'・（請填寫商品特色）'}\n\n■ 規格\n尺寸：約 ${n(x.l)}×${n(x.w)}×${n(x.h)} cm（含包裝）\n重量：約 ${n(x.g)} g\n\n■ 代購說明\n・泰國當地門市購入，空運回台。\n・預購商品，下單後採購，出貨時間依賣場備貨天數。\n・附泰國購買收據或門市照片，保證正品。\n・顏色以實物為準，螢幕顯示略有色差。\n\n■ 其他\n・下單前有任何問題，歡迎先聊聊詢問。`}
 function openDetail(id){const x=S.items.find(i=>i.id===id);if(!x)return;viewId=id;
  $('ddT').textContent=x.name;$('ddPic').innerHTML=pic(x);
+ const cr=IMGS[x.id],c=$('ddCred');
+ if(x.photo)c.textContent='這是你上傳的照片。';
+ else if(cr&&!x.noReal){c.innerHTML='';c.append('實景參考照：'+(cr.a||'Wikimedia Commons')+'，'+cr.l+'，');const a=document.createElement('a');a.href=cr.u;a.textContent='來源';a.target='_blank';a.rel='noopener';c.append(a);c.append('。'+({similar:'這是同類商品的照片，不是該品牌的實品。',place:'這是購入地點或門市的照片，不是商品本身。',ip:'這是同一個 IP 在泰國的實景照，不是商品本身。'}[cr.k]||'')+'這張照片是共享授權，轉用要標示作者；上架時最好換成你在門市拍的實品照。')}
+ else c.textContent='目前是示意插圖，找不到合適的共享授權實景照。上架請用你在門市實拍的照片。';
  const w=L(x.where);$('ddWhere').innerHTML=w.length?w.map(v=>`<li>${esc(v)}</li>`).join(''):'<li>尚未填寫，按「編輯內容」新增</li>';
  $('ddTitle').value=x.title||x.name;$('ddDesc').value=listing(x);if(!$('dd').open)$('dd').showModal()}
 const cp=async(id,m)=>{try{await navigator.clipboard.writeText($(id).value);toast(m)}catch(e){$(id).select();toast('請手動複製（已全選）')}};
@@ -340,7 +356,7 @@ $('reset').onclick=()=>{push();S=fresh();bindParams();$('iod').close();render();
 
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200)}
 
-function start(d){S=(d&&d.items)?d:(load()||fresh());S.p={...DEF_P,...S.p};S.items.forEach(x=>{const m=/^s(\d+)$/.exec(x.id),sd=m&&SEED[+m[1]];if(sd)['art','title','where','desc'].forEach(k=>{if(!x[k])x[k]=sd[k]})});bindParams();render()}
+function start(d){S=(d&&d.items)?d:(load()||fresh());S.p={...DEF_P,...S.p};if((S.seedVer|0)<2){const have=new Set(S.items.map(x=>x.id));SEED.forEach((x,i)=>{if(!have.has('s'+i))S.items.push({id:'s'+i,price:'',...x})});S.seedVer=2}S.items.forEach(x=>{const m=/^s(\d+)$/.exec(x.id),sd=m&&SEED[+m[1]];if(sd)['art','title','where','desc'].forEach(k=>{if(!x[k])x[k]=sd[k]})});bindParams();render()}
 const h=window.claude?.hot;
 h?.snapshot?.(()=>S);
 h?.ready?h.ready(start):start(h?.data??null);
