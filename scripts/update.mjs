@@ -77,9 +77,10 @@ export function parseRss(xml) {
 async function news() {
   const seen = new Set(), all = [];
   for (const q of cfg.news) {
+    await new Promise(r => setTimeout(r, 3000)); // 避免 Google 429
     try {
       const xml = await get(`https://news.google.com/rss/search?q=${encodeURIComponent(q + ' when:60d')}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`, 'text');
-      for (const it of parseRss(xml)) if (!seen.has(it.t)) { seen.add(it.t); all.push({ ...it, q }); }
+      for (const it of parseRss(xml)) if (/泰|曼谷|清邁|普吉|芭達雅|Bangkok|Thai/i.test(it.t) && !seen.has(it.t)) { seen.add(it.t); all.push({ ...it, q }); }
     } catch (e) { log.push(`✗ 新聞「${q}」：${e.message}`); }
   }
   all.sort((a, b) => b.d.localeCompare(a.d));
