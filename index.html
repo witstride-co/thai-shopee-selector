@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泰國代購選物系統</title>
+<meta name="claude:search" content="泰國商品代購的選物評分工具，依售價門檻、詢問度、重量與材積自動計算建議蝦皮售價、毛利與總分，並排出上架優先順序。可新增、編輯、刪除候選商品，調整匯率、運費、平台費用與門檻，並匯出 CSV。外觀為橘色頂欄配白底排行卡片，類似選品評分表或商品篩選器。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14100c);--ink:light-dark(#1b1712,#f4efe8);--mut:light-dark(#6b6258,#b3a899);
+--sf:light-dark(#f08a00,#c86f00);--sfink:#1b1209;--pk:light-dark(#c2185b,#ff5c9a);
+--card:light-dark(#fff8ef,#1f1912);--line:light-dark(#eadccb,#3a2f24);--ok:light-dark(#1d7a46,#5fd38f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+header{background:var(--sf);color:var(--sfink)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 8px;font-weight:900}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 14px;font-weight:900}
+header p{margin:0 0 20px;max-width:62ch}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:14px;font-weight:500}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+header input{border-color:#00000033;background:#fff;color:#1b1712}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:8px;border:0;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.pk{background:var(--pk);color:#fff}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;margin-bottom:22px}
+.sum div b{display:block;font-size:clamp(34px,5vw,52px);line-height:1;font-weight:900}
+.sum div:first-child b{color:var(--pk)}
+.sum span{color:var(--mut);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.bar>*{flex:1 1 160px}.bar button{flex:0 0 auto}
+.list{display:grid;gap:12px}
+.it{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:start}
+.sc{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:22px;color:#fff;background:var(--pk)}
+.sc.mid{background:var(--sf);color:var(--sfink)}.sc.low{background:var(--mut)}
+.it h3{margin:0;font-size:18px;line-height:1.3}
+.cat{color:var(--mut);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.t{font-size:13px;padding:2px 9px;border-radius:99px;border:1.5px solid currentColor;font-weight:500}
+.t.ok{color:var(--ok)}.t.no{color:var(--bad)}.t.rk{color:var(--pk)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:4px 16px;font-size:14px}
+.nums b{font-size:17px;display:block}
+.verdict{font-weight:900;font-size:15px;text-align:end;white-space:nowrap}
+.verdict.v1{color:var(--pk)}.verdict.v2{color:var(--ok)}.verdict.v3{color:var(--mut)}
+.acts{display:flex;gap:6px;margin-top:10px;justify-content:flex-end}
+.acts button{min-height:44px;padding:6px 12px;font-size:14px}
+.note{color:var(--mut);font-size:13px;margin-top:10px}
+dialog{border:0;border-radius:16px;padding:0;width:min(680px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog form{padding:20px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.full{grid-column:1/-1}
+.ck{display:flex;flex-wrap:wrap;gap:8px 16px}
+.ck label{display:flex;align-items:center;gap:6px;font-weight:400;min-height:44px}
+.ck input{width:22px;min-height:22px}
+.preview{background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.guide{background:var(--card);border-top:1.5px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+.cols h3{margin:0 0 6px;font-size:18px}
+.cols ul{margin:0;padding-inline-start:20px}.cols li{margin-bottom:6px}
+.w{display:grid;gap:6px;font-size:14px}
+.w div{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:8px;align-items:center}
+.w i{display:block;height:12px;border-radius:6px;background:var(--sf)}
+textarea{min-height:120px;font-size:14px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none}
+@media(max-width:560px){.it{grid-template-columns:52px minmax(0,1fr)}.sc{width:52px;height:52px;font-size:18px}.verdict{grid-column:1/-1;text-align:start}.acts{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>泰國代購選物系統</h1>
+<p>輸入泰國售價、重量與尺寸，系統換算蝦皮建議售價與毛利，並依「高單價、高詢問、輕小」三項門檻評分排序。參數改動會即時重算。</p>
+<div class="params">
+<label>匯率（1 泰銖 = 台幣）<input id="p_rate" type="number" step="0.01" inputmode="decimal"></label>
+<label>空運費（台幣 / 公斤）<input id="p_ship" type="number" step="1" inputmode="numeric"></label>
+<label>每件雜支（包材、國內運）<input id="p_misc" type="number" step="1" inputmode="numeric"></label>
+<label>蝦皮總費率 %<input id="p_fee" type="number" step="0.5" inputmode="decimal"></label>
+<label>目標毛利率 %<input id="p_margin" type="number" step="1" inputmode="numeric"></label>
+<label>售價門檻（台幣）<input id="p_min" type="number" step="10" inputmode="numeric"></label>
+<label>計費重上限（克）<input id="p_maxw" type="number" step="50" inputmode="numeric"></label>
+</div>
+</div></header>
+
+<main class="band"><div class="in">
+<div class="sum" id="sum"></div>
+<div class="bar">
+<label>搜尋<input id="q" type="search" placeholder="商品名稱或分類"></label>
+<label>顯示<select id="flt"><option value="all">全部</option><option value="pass">只看三項全過</option><option value="fail">只看未通過</option></select></label>
+<button class="pk" id="add" type="button">新增商品</button>
+<button class="alt" id="undo" type="button">復原</button>
+<button class="alt" id="io" type="button">匯出 / 匯入</button>
+</div>
+<div class="list" id="list"></div>
+<p class="note">預設清單為範例估計值（泰國售價、重量、詢問度皆為參考），上架前請以實際查價、秤重與蝦皮搜尋結果更新。資料只存在這個瀏覽器。</p>
+</div></main>
+
+<section class="band guide"><div class="in">
+<h2>評分怎麼算</h2>
+<div class="cols">
+<div>
+<h3>三道門檻（全過才算可上架）</h3>
+<ul>
+<li><b>高單價：</b>建議售價 ≥ 售價門檻。</li>
+<li><b>高詢問：</b>詢問度 ≥ 4 分（1–5）。</li>
+<li><b>輕小：</b>計費重 ≤ 上限。計費重取實重與材積重（長×寬×高÷6000 公斤）較大者，空運以此計價。</li>
+</ul>
+<h3 style="margin-top:16px">售價公式</h3>
+<p style="margin:0">落地成本 = 泰銖價 × 匯率 + 計費重 × 空運費 + 雜支<br>建議售價 = 落地成本 ÷ (1 − 蝦皮費率 − 目標毛利率)，進位到 9 結尾。若手動填售價，改算實際毛利。</p>
+</div>
+<div>
+<h3>總分 100 的權重</h3>
+<div class="w" id="wts"></div>
+<p class="note">總分 ≥ 70 且三項全過＝優先上架；三項全過＝可上架；其餘＝再評估。</p>
+</div>
+<div>
+<h3>詢問度怎麼打分</h3>
+<ul>
+<li>蝦皮搜尋同款：看前 20 名的「已售出」與評價數。</li>
+<li>Google 趨勢（台灣）近 12 個月走勢。</li>
+<li>Dcard、PTT、Threads、小紅書的「泰國必買」「求代購」討論數。</li>
+<li>粉專或聊聊實際收到的詢問次數，最準。</li>
+</ul>
+<p class="note">5＝天天有人問、同款月銷破百；3＝偶爾有人問；1＝幾乎沒人搜。</p>
+</div>
+<div>
+<h3>上架前的風險檢查</h3>
+<ul>
+<li><b>化粧品、保養品：</b>台灣規定販售前須完成產品登錄，代購個人上架容易被下架。</li>
+<li><b>藥品、含藥膏藥、保健品：</b>不可在蝦皮代購販售。</li>
+<li><b>含肉食品：</b>防疫規定禁止輸入。</li>
+<li><b>液體、香氛、含電池：</b>空運限制多，運費與退件風險高。</li>
+<li><b>品牌與公仔：</b>仿品多，保留購買收據與門市照片作為真品證明。</li>
+<li><b>皮革、象牙等動植物製品：</b>可能涉及保育類許可（CITES）。</li>
+</ul>
+<p class="note">法規與蝦皮費率會變動，上架前請以主管機關與蝦皮最新公告為準。</p>
+</div>
+</div>
+</div></section>
+
+<dialog id="dlg"><form id="frm" method="dialog">
+<h2 id="dlgT">新增商品</h2>
+<div class="fg">
+<label class="full">商品名稱<input id="f_name" required></label>
+<label>分類<input id="f_cat" list="cats"></label>
+<label>泰國售價（泰銖）<input id="f_thb" type="number" step="1" required inputmode="numeric"></label>
+<label>實重（克，含包裝）<input id="f_g" type="number" step="1" required inputmode="numeric"></label>
+<label>長（公分）<input id="f_l" type="number" step="0.5" inputmode="decimal"></label>
+<label>寬（公分）<input id="f_w" type="number" step="0.5" inputmode="decimal"></label>
+<label>高（公分）<input id="f_h" type="number" step="0.5" inputmode="decimal"></label>
+<label>詢問度（1–5）<select id="f_inq"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+<label>蝦皮競爭度（1 少 – 5 多）<select id="f_comp"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>手動售價（選填）<input id="f_price" type="number" step="1" inputmode="numeric" placeholder="空白＝自動"></label>
+<div class="full"><label>風險</label><div class="ck" id="f_risk"></div></div>
+<label class="full">備註<input id="f_note" placeholder="採購點、款式、季節性…"></label>
+</div>
+<div class="preview" id="pv"></div>
+<div class="acts"><button class="alt" type="button" id="cancel">取消</button><button type="submit">儲存</button></div>
+</form></dialog>
+
+<dialog id="iod"><form method="dialog" style="padding:20px">
+<h2>匯出 / 匯入</h2>
+<p class="note" style="margin-top:0">複製 CSV 貼到 Google 試算表或 Excel；或把同格式的 CSV 貼進來匯入（會取代目前清單）。</p>
+<textarea id="csv"></textarea>
+<div class="acts"><button class="alt" type="button" id="reset">還原範例</button><button class="alt" type="button" id="imp">匯入</button><button type="button" id="copy">複製 CSV</button><button class="alt" type="submit">關閉</button></div>
+</form></dialog>
+<datalist id="cats"><option>佛牌宗教</option><option>公仔潮玩</option><option>絲織品</option><option>服飾配件</option><option>泰拳用品</option><option>飾品</option><option>香氛保養</option><option>食品</option><option>包款</option></datalist>
+<div id="toast"></div>
+
+<script>
+{
+const RISKS=['化粧品登錄','藥品/保健','食品','液體/電池','仿品/真偽','易碎','保育/授權'];
+const W={inq:35,light:25,margin:20,comp:10,risk:10};
+const DEF_P={rate:0.95,ship:220,misc:25,fee:14,margin:30,min:500,maxw:500};
+const SEED=[
+{name:'泰國佛牌（正廟出品、附廟方卡）',cat:'佛牌宗教',thb:1500,g:40,l:8,w:6,h:2,inq:5,comp:4,risk:['仿品/真偽'],note:'附廟方證明卡可提高客單'},
+{name:'CRYBABY 泰國限定款公仔',cat:'公仔潮玩',thb:1290,g:280,l:15,w:12,h:9,inq:5,comp:5,risk:['仿品/真偽','易碎'],note:'泰國藝術家 IP，限定款詢問度高'},
+{name:'LABUBU 泰服造型限定吊飾',cat:'公仔潮玩',thb:1100,g:150,l:14,w:10,h:7,inq:5,comp:5,risk:['仿品/真偽'],note:'需保留購買收據'},
+{name:'Jim Thompson 泰絲方巾',cat:'絲織品',thb:2900,g:90,l:22,w:16,h:2,inq:4,comp:2,risk:[],note:'送禮客群，母親節前補貨'},
+{name:'清邁手工 925 銀戒',cat:'飾品',thb:1200,g:25,l:8,w:8,h:4,inq:3,comp:3,risk:[],note:''},
+{name:'YOKKAO 泰拳短褲',cat:'泰拳用品',thb:1650,g:220,l:28,w:22,h:3,inq:4,comp:2,risk:['仿品/真偽'],note:'健身族群，可搭配泰拳館合作'},
+{name:'Carnival 曼谷潮牌短 T',cat:'服飾配件',thb:1490,g:260,l:30,w:25,h:3,inq:3,comp:2,risk:[],note:''},
+{name:'Fairtex 泰拳手套',cat:'泰拳用品',thb:2600,g:750,l:32,w:22,h:16,inq:4,comp:3,risk:[],note:'材積重過大'},
+{name:'Karmakamet 擴香瓶',cat:'香氛保養',thb:1350,g:420,l:10,w:10,h:18,inq:4,comp:3,risk:['液體/電池','易碎'],note:''},
+{name:'THANN 精油保養組',cat:'香氛保養',thb:1800,g:380,l:18,w:12,h:8,inq:4,comp:3,risk:['化粧品登錄','液體/電池'],note:''},
+{name:'NaRaYa 緞面小包',cat:'包款',thb:390,g:120,l:22,w:15,h:4,inq:4,comp:5,risk:[],note:'單價偏低，可做組合包'},
+{name:'泰國五塔標行軍散',cat:'藥品',thb:60,g:20,l:6,w:4,h:2,inq:5,comp:5,risk:['藥品/保健'],note:'藥品不可販售'},
+{name:'泰式零食禮盒',cat:'食品',thb:350,g:900,l:30,w:22,h:10,inq:4,comp:5,risk:['食品'],note:''}
+];
+const K='thaiSel.v1';
+let S;
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.items)return d}catch(e){}return null};
+const fresh=()=>({p:{...DEF_P},items:SEED.map((x,i)=>({id:'s'+i,price:'',...x}))});
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const hist=[];
+const push=()=>{hist.push(JSON.stringify(S));if(hist.length>30)hist.shift()};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>+v||0;
+const fmt=v=>Math.round(v).toLocaleString('zh-TW');
+
+function calc(x,p){
+ const vol=n(x.l)*n(x.w)*n(x.h)/6; // grams
+ const cg=Math.max(n(x.g),vol);
+ const landed=n(x.thb)*p.rate+cg/1000*p.ship+n(p.misc);
+ const fee=p.fee/100,m=p.margin/100;
+ let price;
+ if(n(x.price)>0)price=n(x.price);
+ else{const raw=landed/Math.max(0.05,1-fee-m);price=Math.ceil((raw+1)/10)*10-1}
+ const profit=price*(1-fee)-landed;
+ const mg=price>0?profit/price:0;
+ const pOK=price>=p.min,iOK=n(x.inq)>=4,wOK=cg<=p.maxw;
+ const light=Math.max(0,1-cg/(2*p.maxw));
+ const rk=(x.risk||[]);
+ const hard=rk.includes('藥品/保健')||rk.includes('食品')||rk.includes('化粧品登錄');
+ const score=Math.round(n(x.inq)/5*W.inq+light*W.light+Math.max(0,Math.min(1,mg/0.4))*W.margin+(5-n(x.comp))/4*W.comp+Math.max(0,1-rk.length*0.4)*W.risk);
+ const all=pOK&&iOK&&wOK&&!hard;
+ const v=hard?4:all&&score>=70?1:all?2:3;
+ return{vol,cg,landed,price,profit,mg,pOK,iOK,wOK,hard,score,v};
+}
+
+function render(){
+ const p=S.p,q=$('q').value.trim().toLowerCase(),f=$('flt').value;
+ const rows=S.items.map(x=>({x,c:calc(x,p)})).sort((a,b)=>a.c.v-b.c.v||b.c.score-a.c.score);
+ const c1=rows.filter(r=>r.c.v===1).length,c2=rows.filter(r=>r.c.v===2).length;
+ const pass=rows.filter(r=>r.c.v<3);
+ const avg=pass.length?pass.reduce((s,r)=>s+r.c.profit,0)/pass.length:0;
+ $('sum').innerHTML=`<div><b>${c1}</b><span>優先上架</span></div><div><b>${c2}</b><span>可上架</span></div><div><b>${rows.length-c1-c2}</b><span>再評估 / 淘汰</span></div><div><b>${fmt(avg)}</b><span>可上架商品平均每件毛利（台幣）</span></div>`;
+ const vis=rows.filter(r=>(!q||(r.x.name+r.x.cat).toLowerCase().includes(q))&&(f==='all'||(f==='pass'?r.c.v<3:r.c.v>=3)));
+ const VT=['','優先上架','可上架','再評估'];
+ $('list').innerHTML=vis.length?vis.map(({x,c})=>`<article class="it">
+<div class="sc ${c.score>=70?'':c.score>=50?'mid':'low'}" aria-label="總分">${c.score}</div>
+<div><h3>${esc(x.name)}</h3><div class="cat">${esc(x.cat)}${x.note?'・'+esc(x.note):''}</div>
+<div class="tags"><span class="t ${c.pOK?'ok':'no'}">${c.pOK?'✓':'✗'} 高單價</span><span class="t ${c.iOK?'ok':'no'}">${c.iOK?'✓':'✗'} 高詢問 ${n(x.inq)}/5</span><span class="t ${c.wOK?'ok':'no'}">${c.wOK?'✓':'✗'} 輕小 ${fmt(c.cg)}g</span>${(x.risk||[]).map(r=>`<span class="t rk">⚠ ${esc(r)}</span>`).join('')}</div>
+<div class="nums"><div>建議售價<b>NT$ ${fmt(c.price)}</b></div><div>落地成本<b>NT$ ${fmt(c.landed)}</b></div><div>每件毛利<b style="color:${c.profit>0?'var(--ok)':'var(--bad)'}">NT$ ${fmt(c.profit)}</b></div><div>毛利率<b>${Math.round(c.mg*100)}%</b></div></div></div>
+<div><div class="verdict v${c.v}">${c.hard?'不可上架':VT[c.v]}</div><div class="acts"><button class="alt" data-e="${esc(x.id)}" type="button">編輯</button><button class="alt" data-d="${esc(x.id)}" type="button">刪除</button></div></div>
+</article>`).join(''):'<p class="note">沒有符合條件的商品。</p>';
+ $('wts').innerHTML=[['詢問度',W.inq],['輕小程度',W.light],['毛利率',W.margin],['競爭少',W.comp],['風險低',W.risk]].map(([k,v])=>`<div><span>${k}</span><i style="width:${v/35*100}%"></i><span>${v}</span></div>`).join('');
+ save();
+}
+
+const PK=['rate','ship','misc','fee','margin','min','maxw'];
+function bindParams(){PK.forEach(k=>{const e=$('p_'+k);e.value=S.p[k];e.oninput=()=>{if(e.value==='')return;S.p[k]=n(e.value);render()}})}
+
+const FK=['name','cat','thb','g','l','w','h','inq','comp','price','note'];
+$('f_risk').innerHTML=RISKS.map((r,i)=>`<label><input type="checkbox" id="fr${i}" value="${r}">${r}</label>`).join('');
+let editId=null;
+function readForm(){const x={};FK.forEach(k=>x[k]=$('f_'+k).value);['thb','g','l','w','h','inq','comp'].forEach(k=>x[k]=n(x[k]));x.risk=RISKS.filter((r,i)=>$('fr'+i).checked);return x}
+function preview(){const c=calc(readForm(),S.p);$('pv').innerHTML=`計費重 ${fmt(c.cg)}g（材積重 ${fmt(c.vol)}g）・落地成本 NT$ ${fmt(c.landed)}・售價 NT$ ${fmt(c.price)}・毛利 NT$ ${fmt(c.profit)}（${Math.round(c.mg*100)}%）・總分 ${c.score}`}
+function openForm(id){editId=id;const x=S.items.find(i=>i.id===id)||{name:'',cat:'',thb:'',g:'',l:'',w:'',h:'',inq:4,comp:3,price:'',note:'',risk:[]};
+ $('dlgT').textContent=id?'編輯商品':'新增商品';FK.forEach(k=>$('f_'+k).value=x[k]??'');RISKS.forEach((r,i)=>$('fr'+i).checked=(x.risk||[]).includes(r));preview();$('dlg').showModal()}
+$('frm').oninput=preview;
+$('frm').onsubmit=e=>{e.preventDefault();push();const x=readForm();if(editId){Object.assign(S.items.find(i=>i.id===editId),x)}else{S.items.push({id:'u'+Date.now(),...x})}$('dlg').close();render();toast('已儲存')};
+$('cancel').onclick=()=>$('dlg').close();
+$('add').onclick=()=>openForm(null);
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)openForm(b.dataset.e);if(b.dataset.d){push();S.items=S.items.filter(i=>i.id!==b.dataset.d);render();toast('已刪除，可按復原')}};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return toast('沒有可復原的動作');S=JSON.parse(h);bindParams();render();toast('已復原')};
+$('q').oninput=render;$('flt').onchange=render;
+
+const COLS=['商品名稱','分類','泰國售價THB','實重g','長cm','寬cm','高cm','詢問度','競爭度','手動售價','風險','備註','計費重g','落地成本','建議售價','每件毛利','毛利率%','總分','判定'];
+const q2=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function toCSV(){return [COLS.join(',')].concat(S.items.map(x=>{const c=calc(x,S.p);return[x.name,x.cat,x.thb,x.g,x.l,x.w,x.h,x.inq,x.comp,x.price,(x.risk||[]).join('|'),x.note,Math.round(c.cg),Math.round(c.landed),Math.round(c.price),Math.round(c.profit),Math.round(c.mg*100),c.score,c.hard?'不可上架':['','優先上架','可上架','再評估'][c.v]].map(q2).join(',')})).join('\n')}
+function parseCSV(t){const r=[];let row=[],f='',qd=false;for(let i=0;i<t.length;i++){const ch=t[i];if(qd){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else qd=false}else f+=ch}else if(ch=='"')qd=true;else if(ch==','){row.push(f);f=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(f);r.push(row);row=[];f=''}else f+=ch}if(f||row.length){row.push(f);r.push(row)}return r.filter(x=>x.some(v=>v.trim()))}
+$('io').onclick=()=>{$('csv').value=toCSV();$('iod').showModal()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('csv').value);toast('已複製')}catch(e){$('csv').select();toast('請手動複製（已全選）')}};
+$('imp').onclick=()=>{const r=parseCSV($('csv').value);if(r.length<2)return toast('沒有可匯入的資料');push();S.items=r.slice(1).map((v,i)=>({id:'i'+Date.now()+i,name:v[0]||'未命名',cat:v[1]||'',thb:n(v[2]),g:n(v[3]),l:n(v[4]),w:n(v[5]),h:n(v[6]),inq:n(v[7])||3,comp:n(v[8])||3,price:v[9]||'',risk:(v[10]||'').split('|').filter(x=>RISKS.includes(x)),note:v[11]||''}));$('iod').close();render();toast('已匯入 '+S.items.length+' 筆')};
+$('reset').onclick=()=>{push();S=fresh();bindParams();$('iod').close();render();toast('已還原範例，可按復原')};
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200)}
+
+function start(d){S=(d&&d.items)?d:(load()||fresh());S.p={...DEF_P,...S.p};bindParams();render()}
+const h=window.claude?.hot;
+h?.snapshot?.(()=>S);
+h?.ready?h.ready(start):start(h?.data??null);
+}
+</script>
+</body>
+</html>
